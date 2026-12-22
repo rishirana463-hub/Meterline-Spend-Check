@@ -226,6 +226,10 @@ thead th { background: #edf0f7; color: #3e4b66; font-weight: 610; }
 .empty-actions { display: flex; gap: 10px 20px; flex-wrap: wrap; margin-top: 18px; }
 
 @media (min-width: 1150px) {
+  .masthead { padding-block: 34px 24px; }
+  .worksheet-heading { padding-block: 15px 14px; }
+  .workload { padding-block: 12px 15px; }
+  .form-actions { padding-block: 11px; }
   .usage-fields { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2.05fr); gap: 10px; margin-top: 15px; }
   .usage-fields .field-grid { gap: 10px; margin-top: 0; }
   .usage-fields .savings-fields { padding: 0 0 0 10px; border-top: 0; border-left: 1px dashed var(--line); }

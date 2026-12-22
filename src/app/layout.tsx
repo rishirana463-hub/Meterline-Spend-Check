@@ -14,9 +14,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <a href="#main" className="skip-link">Skip to content</a>
     <header className="site-header">
       <div className="container header-inner">
-        <Link href="/" className="brand" aria-label="Meterline Spend Check home">
+        <Link href="/" className="brand">
           <span className="brand-mark" aria-hidden><i /><i /><i /></span>
-          <span className="brand-name">meterline</span><span className="brand-product">Spend Check</span>
+          <span className="brand-name">meterline</span>{" "}<span className="brand-product">Spend Check</span><span className="sr-only"> home</span>
         </Link>
         <nav aria-label="Main navigation">
           <Link href="/#calculator" className="nav-calculator">Calculator</Link>
