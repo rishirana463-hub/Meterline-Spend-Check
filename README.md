@@ -1,0 +1,63 @@
+# Meterline Spend Check
+
+Estimate an LLM API bill, compare credible alternatives and see how each pricing lever changes the total. Spend Check is for engineers and technical founders who need a starting point for reducing inference spend. It is a local take-home prototype for fictional Meterline.
+
+## Demo and screenshots
+
+- [Local demo recording](docs/spend-check-demo.webm)
+- Deployed URL pending. This build is currently local.
+
+![Landing page and example savings](docs/screenshots/01-home.png)
+![Savings report and estimated pricing levers](docs/screenshots/02-report.png)
+![Landing page on mobile](docs/screenshots/03-mobile.png)
+
+## Quick start
+
+Use Node.js 22.13 or later and npm. On PowerShell with script execution restricted, run `npm.cmd` in place of `npm`.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000), choose **Use an example**, and calculate savings. The local PGlite database persists public reports, leads and quota counters under `.data/meterline`. The example report is at [/r/example](http://localhost:3000/r/example). Use a test address under `example.test` for a local form demo without email enabled.
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm start
+```
+
+### Environment
+
+Copy `.env.example` to `.env.local` only to enable integrations or override defaults.
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Pooled Postgres URL for hosted or multi-instance deployment. When unset on a local machine, the app uses PGlite. |
+| `PUBLIC_ORIGIN` | Full origin for social previews and email links. Locally use `http://localhost:3000`. |
+| `RATE_LIMIT_SECRET` | Stable secret for per-IP and recipient bucket identifiers. Required with hosted Postgres. |
+| `OPENAI_API_KEY` | Dedicated OpenAI project key for optional intake. Manual estimation works without this key. |
+| `RESEND_API_KEY`, `REPORT_FROM` | Resend key and verified sender. Lead storage and share links work without these settings. |
+| `NEXT_PUBLIC_BOOKING_URL` | Optional public scheduler. Without one, high-savings visitors can record a callback request. |
+| `TRUSTED_IP_HEADER` | Optional outside Vercel. Configure only when your reverse proxy overwrites this header and blocks direct access. |
+| `LOCAL_DB_DIR` | Optional data directory for local PGlite. |
+
+### Deploy on Vercel
+
+1. Import the repository as a Next.js project. Configure Node.js 22 or later.
+2. Run [db/schema.sql](db/schema.sql) in the target Postgres database under the app’s schema owner. Provision a pooled connection and set `DATABASE_URL`.
+3. Set the production origin and service variables above. Deploy.
+4. Open the production example report in a signed-out browser. Create a public link, verify its PNG, email a report to an address you control, test intake on a real key and run mobile Lighthouse on production.
+
+## Decisions
+
+1. **Use the LLM only to draft inputs.** Volumes reported per day can be converted to a monthly figure and flagged. Unknown model IDs and token counts stay empty until the user supplies them.
+2. **Keep the cost engine pure.** Client and server use the same engine. The client can give an instant estimate while the server validates and recomputes published reports.
+3. **Use task-specific quality floors.** Model size is separate from task suitability. Tier labels direct evaluation work and inherit uncertainty from public benchmark and vendor documentation.
+4. **Compare three traffic plans before applying discounts.** Keeping, switching and routing compete on the cost after cache and batch. Committed capacity applies last to the residual.
+5. **Publish explicit snapshots.** The public link carries the calculated result and pricing date. Contact details use a separate table, and later rate-card edits leave published numbers stable.
+
+See [architecture](ARCHITECTURE.md), [tests](TESTS.md), [pricing sources](PRICING_SOURCES.md) and [model tiers](MODEL_TIERS.md).

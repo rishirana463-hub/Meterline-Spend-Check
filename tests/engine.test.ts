@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { modelById } from "../src/lib/catalog";
+import { analyseLine, calculate, costs } from "../src/lib/engine";
+import { sample, type Line } from "../src/lib/workload";
+
+const near = (value: number, expected: number) => assert.ok(Math.abs(value - expected) < 1e-8, value + " ≠ " + expected);
+const standard: Line = { model:"gpt-6.3-astra", requests:1_000_000, input:2000, output:100, task:"code", quality:"frontier", prefix:0, batch:0 };
+
+test("monthly baseline applies different input and output prices", () => {
+  near(costs(modelById(standard.model), standard).list, 20_000);
+});
+test("frontier quality gates all direct comparison options", () => {
+  const result = analyseLine(standard);
+  assert.ok(result.options.length > 0);
+  assert.ok(result.options.every((option) => option.tier === "Frontier"));
+  assert.equal(result.routing, null);
+});
+test("model options cannot exceed their context or output limits", () => {
+  const result = analyseLine({ ...standard, quality:"economy", input:500_000, output:100_000 });
+  assert.ok(result.options.length > 0);
+  for (const option of result.options) {
+    const model = modelById(option.id);
+    assert.ok(model.context >= 600_000 && model.maxOutput >= 100_000);
+  }
+});
+test("short prefix and cold single-request traffic earn no cache savings", () => {
+  const model = modelById(standard.model);
+  const short = costs(model, { ...standard, prefix:40 });
+  near(short.cached, short.list);
+  const cold = costs(model, { ...standard, requests:1, prefix:100 });
+  near(cold.cached, cold.list);
+});
+test("provider cache writes and reads are charged on the repeated prefix", () => {
+  const result = costs(modelById(standard.model), { ...standard, prefix:75, batch:50 });
+  near(result.cached, 1500 * (0.8 * 0.4 + 0.2 * 10) + 500 * 8 + 100 * 40);
+  near(result.final, result.cached * .75);
+});
+test("Groq batch does not multiply its 50% cache discount", () => {
+  const line = { ...standard, model:"openai/gpt-oss-120b", prefix:100, batch:100 };
+  const result = costs(modelById(line.model), line);
+  near(result.final, result.list / 2);
+});
+test("long context prices replace short prices for the full request", () => {
+  near(costs(modelById(standard.model), { ...standard, input:300_000 }).list, 300_000 * 16 + 100 * 60);
+});
+test("switching and routing are exclusive and reported levers reconcile", () => {
+  const report = calculate(sample);
+  assert.ok(report.levers.model > 0);
+  for (const item of report.details) {
+    assert.ok(!(item.levers.model > 0 && item.levers.routing > 0));
+    near(item.baseline - item.optimized, Object.values(item.levers).reduce((a, b) => a + b));
+    near(item.levers.commitment, item.beforeCommitment * .2);
+  }
+  near(Object.values(report.levers).reduce((a, b) => a + b), report.current - report.optimized);
+  near(report.annual, report.monthly * 12);
+});
+test("routing can win when only the easy lane can use an economy model", () => {
+  const result = analyseLine({ ...standard, model:"mistral-small-4", quality:"balanced", task:"summary", batch:100 });
+  assert.ok(result.routing?.applied);
+  assert.equal(result.routing.share, .25);
+  assert.equal(result.levers.model, 0);
+  assert.ok(result.levers.routing > 0);
+});
