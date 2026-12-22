@@ -1,52 +1,41 @@
 import Link from "next/link";
-import { Activity, ArrowDown, ArrowRight, ArrowUpRight, CircleCheck, Gauge, ShieldCheck } from "lucide-react";
-import { calculate } from "@/lib/engine";
-import { headlineMoney, money } from "@/lib/format";
-import { sample } from "@/lib/workload";
-import { priceDate, providers } from "@/lib/catalog";
+import { ArrowUpRight } from "lucide-react";
 import { Calculator } from "@/components/calculator";
+import { priceDate } from "@/lib/catalog";
+import { cacheHit, commitment, easyShare } from "@/lib/engine";
 
-const demo = calculate(sample);
 const faq = [
-  ["How accurate is this?", "Your estimate uses public USD list rates and the average token counts you supply. Include billed reasoning tokens in outputs. Real bills can vary with cache hits, prompt length, tokenization, negotiated rates, and tool fees. A model tier is a starting point for your own evaluation."],
-  ["Is my data stored?", "Manual entries are saved in this browser. AI intake sends the description to the model provider for extraction. A report is stored when you create its link or save it by email. Anyone with that link can view workload details. Contact details stay separate."],
-  ["Do I need an API key?", "No. You can fill in your usage manually or use plain-English intake when it’s available. The calculator uses list prices."],
-  ["Can I model multiple workflows?", "Yes. Add up to eight lines and choose a separate model, task, quality floor, token average, and batch share for each."],
-  ["Do caching and batch prices stack?", "Some providers stack them, others do not. Each line uses rates on the model that would actually serve the traffic, then applies the assumed 20% capacity discount to the remaining cost."],
+  ["What should I pull from my usage logs?", "Use a typical month of requests and average input and output tokens per request. Include billed reasoning tokens in outputs. Split workloads that use different models or have different quality and latency needs."],
+  ["What happens to my inputs?", "Manual entries are saved in this browser. Optional AI intake sends your description to the model provider for extraction. Creating a public link or saving by email stores a report anyone with the link can open. Contact details stay separate."],
+  ["Why might this differ from my bill?", "The baseline uses standard text list rates. Your invoice can reflect existing cache hits, negotiated prices, long-context charges, other modalities or tool fees. Compare against your invoice before budgeting."],
+  ["How do the discounts interact?", `We compare model switches with routing, then apply caching and batching according to the selected models’ pricing rules. The scenario assumes up to ${cacheHit * 100}% eligible cache hits, up to ${easyShare * 100}% of traffic on an easier routing lane, and a hypothetical ${commitment * 100}% capacity discount on the remaining bill.`],
 ];
 
 export default function Home() {
   return <>
-    <section className="hero">
-      <div className="container hero-grid">
-        <div className="hero-copy">
-          <div className="hero-label"><Activity size={15} aria-hidden /> LLM API cost calculator</div>
-          <h1>Know what your<br className="hero-break" /> LLMs <em>should cost.</em></h1>
-          <p>Turn token usage into a clear cost estimate. Compare cheaper models and see what caching, batching, and routing could save.</p>
-          <div className="hero-actions"><a href="#calculator" className="button primary">Calculate my savings <ArrowDown size={17} aria-hidden /></a><Link href="/r/example" className="button ghost">View example <ArrowUpRight size={17} aria-hidden /></Link></div>
-          <div className="hero-trust"><CircleCheck size={16} aria-hidden /> Free to use <span /> No account required</div>
-        </div>
-        <div className="hero-visual">
-          <div className="preview">
-            <div className="preview-top"><span><Gauge size={17} aria-hidden /> Workload snapshot</span><span className="sample-pill">Example</span></div>
-            <div className="preview-main"><span>Estimated annual savings</span><strong>{headlineMoney(demo.annual)}</strong><span className="preview-percent"><ArrowDown size={14} aria-hidden /> {Math.round(demo.monthly / demo.current * 100)}% projected reduction</span></div>
-            <div className="preview-bars">
-              <div><span>Current monthly</span><strong>{money(demo.current)}</strong></div><div className="preview-track"><i /></div>
-              <div><span>Optimised monthly</span><strong>{money(demo.optimized)}</strong></div><div className="preview-track optimal"><i style={{ width: Math.max(3, demo.optimized / demo.current * 100) + "%" }} /></div>
-            </div>
-            <div className="preview-foot"><span>Support chatbot + ticket tagging</span><Link href="/r/example" aria-label="Open example report"><ArrowRight size={18} aria-hidden /></Link></div>
-          </div>
-        </div>
-      </div>
+    <section className="container masthead">
+      <h1>Estimate your <span>LLM API bill.</span></h1>
+      <p>Start with your token usage. See what model switches, caching, batching, and routing could change on your monthly bill.</p>
     </section>
-    <div className="provider-strip"><div className="container provider-inner"><span>Compare across</span>{providers.map(provider => <strong key={provider}>{provider === "Google" ? "Google Gemini" : provider}</strong>)}</div></div>
-    <section className="container calculator-section" id="calculator">
-      <div className="section-intro"><div><h2>Build your estimate</h2><p>Describe your usage or add workload details by hand.</p></div><span className="private-note"><ShieldCheck size={16} aria-hidden /> No email needed to calculate</span></div>
-      <Calculator />
+    <section className="container calculator-section" id="calculator" aria-label="Spend calculator">
+      <Calculator>
+        <aside className="estimate-guide" aria-labelledby="guide-heading">
+          <p className="data-label">How we calculate</p>
+          <h2 id="guide-heading">List-price baseline</h2>
+          <dl className="formula">
+            <div><dt>Input cost per request</dt><dd>Input tokens × input rate ÷ 1M</dd></div>
+            <div><dt>Output cost per request</dt><dd>Output tokens × output rate ÷ 1M</dd></div>
+            <div><dt>Monthly baseline</dt><dd>Both costs × monthly requests</dd></div>
+          </dl>
+          <p>Use catalog rates in USD per million tokens. Long-context rates apply where modeled.</p>
+          <Link href="/sources" className="text-link">Pricing and model tiers <ArrowUpRight size={16} aria-hidden /></Link>
+          <p className="guide-date">Catalog snapshot <time dateTime={priceDate}>{priceDate}</time></p>
+        </aside>
+      </Calculator>
     </section>
     <section className="method-section" id="methodology">
       <div className="container method-grid">
-        <div><h2>How the estimate works</h2><p>We use published prices and show where each dollar of savings comes from. Catalog checked <time dateTime={priceDate}>22 December 2026</time>.</p><Link href="/sources" className="text-link">Pricing sources and model tiers <ArrowUpRight size={16} aria-hidden /></Link></div>
+        <div><h2>Methodology</h2><p>Use the estimate to decide what to test against your actual traffic and invoices.</p></div>
         <div className="faq">{faq.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
       </div>
     </section>

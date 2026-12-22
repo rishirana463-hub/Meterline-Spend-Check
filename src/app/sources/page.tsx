@@ -1,18 +1,38 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { models, priceDate } from "@/lib/catalog";
+import { models, priceDate, providers } from "@/lib/catalog";
 import { tierNames } from "@/lib/engine";
 import { tasks } from "@/lib/workload";
 
 export const metadata = { title: "Pricing and model tiers" };
 
 export default function Sources() {
-  return <section className="container report-page">
-    <Link href="/#calculator" className="text-link back-link"><ArrowLeft size={17} aria-hidden /> Back to calculator</Link>
-    <h1 className="secondary-title">Pricing and model tiers</h1><p className="muted">Standard text rates in USD per million tokens, checked {priceDate}. Tier labels reflect public model evidence and product judgment. Run your own task evaluations before switching.</p>
-    <div className="sources-grid">{models.map((model) => <article className="panel source" key={model.id}><span>{model.provider}</span><h2>{model.name}</h2><p>${model.rates.input} input · ${model.rates.output} output</p>{model.long && <p>Above {model.long.above.toLocaleString("en-US")} input tokens: ${model.long.rates.input} in · ${model.long.rates.output} out</p>}
-      <dl>{Object.entries(model.tiers).map(([task, value]) => <div key={task}><dt>{tasks[task as keyof typeof tasks]}</dt><dd>{tierNames[value]}</dd></div>)}</dl>
-      <div className="source-links"><a href={model.pricing}>Official rates <ArrowUpRight size={14} aria-hidden /></a><a href={model.evidence}>Model evidence <ArrowUpRight size={14} aria-hidden /></a></div>
-    </article>)}</div>
+  return <section className="container report-page catalog-page">
+    <Link href="/#calculator" className="text-link back-link"><ArrowLeft size={16} aria-hidden /> Back to calculator</Link>
+    <div className="report-heading">
+      <h1>Pricing and model tiers</h1>
+      <p>Standard text list rates in USD per million tokens. Catalog snapshot <time dateTime={priceDate}>{priceDate}</time>.</p>
+      <p>Task tiers are estimates based on public model evidence and product judgment. Check current provider rates and evaluate candidate models on your own tasks.</p>
+    </div>
+    <nav className="catalog-nav" aria-label="Jump to provider">
+      {providers.map(provider => <a href={`#${provider.toLowerCase()}`} key={provider}>{provider}</a>)}
+    </nav>
+    {providers.map(provider => <section className="catalog-provider" id={provider.toLowerCase()} aria-labelledby={`catalog-${provider}`} key={provider}>
+      <h2 id={`catalog-${provider}`}>{provider}</h2>
+      <table className="catalog-table" aria-label={`${provider} standard text rates`}>
+        <thead><tr><th scope="col">Model</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead>
+        <tbody>{models.filter(model => model.provider === provider).map(model => <tr key={model.id}>
+          <th scope="row">
+            <span className="catalog-model">{model.name}</span>
+            {model.long && <small className="long-rates">Above {model.long.above.toLocaleString("en-US")} input tokens · ${model.long.rates.input} in / ${model.long.rates.output} out</small>}
+            <details className="catalog-details"><summary>Task tiers and sources<span className="sr-only"> for {model.name}</span></summary>
+              <dl>{Object.entries(model.tiers).map(([task, value]) => <div key={task}><dt>{tasks[task as keyof typeof tasks]}</dt><dd>{tierNames[value]}</dd></div>)}</dl>
+              <div className="source-links"><a href={model.pricing}>Provider pricing <ArrowUpRight size={14} aria-hidden /></a><a href={model.evidence}>Model evidence <ArrowUpRight size={14} aria-hidden /></a></div>
+            </details>
+          </th>
+          <td>${model.rates.input}</td><td>${model.rates.output}</td>
+        </tr>)}</tbody>
+      </table>
+    </section>)}
   </section>;
 }

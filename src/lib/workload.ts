@@ -11,9 +11,9 @@ export const tasks = {
 } as const;
 
 export const qualities = {
-  frontier: "Must stay frontier",
-  balanced: "Good enough is fine",
-  economy: "Cheapest that works",
+  frontier: "Frontier",
+  balanced: "Balanced",
+  economy: "Economy",
 } as const;
 
 export const task = z.enum(tasksKeys());

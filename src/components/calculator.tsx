@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Calculator as CalcIcon, Layers, Plus, Sparkles, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowRight, Plus, Trash2 } from "lucide-react";
 import { modelById, models, providers, priceDate } from "@/lib/catalog";
 import { calculate, type Report } from "@/lib/engine";
 import { descriptionLimit, intakeOutput, maxLines, qualities, sample, sampleDescription, tasks, workloadLine, type Field, type Line } from "@/lib/workload";
@@ -27,7 +27,7 @@ function fromLine(line: Record<Field, string | number | null>, inferred: Field[]
   return { id: crypto.randomUUID(), values, inferred };
 }
 
-export function Calculator() {
+export function Calculator({ children }: { children: ReactNode }) {
   const [drafts, setDrafts] = useState<Draft[]>([first]);
   const [description, setDescription] = useState("");
   const [hydrated, setHydrated] = useState(false);
@@ -122,52 +122,78 @@ export function Calculator() {
   }
 
   return <>
-    <div className="intake panel">
-      <div className="intake-head"><span className="feature-icon"><Sparkles size={19} aria-hidden /></span><div><h3><label htmlFor="description">Describe your workload</label></h3><p id="intake-help">Optional AI intake. Review extracted fields before calculating. Leave out secrets and customer data.</p></div><button type="button" className="text-link sample-button" onClick={useSample}>Use an example <ArrowRight size={16} aria-hidden /></button></div>
-      <textarea id="description" aria-describedby="intake-help" maxLength={descriptionLimit} value={description}
-        placeholder="E.g. We run a support bot on GPT-6.3 Astra, 40k chats a month, with a long shared system prompt…"
-        onChange={(event) => { seq.current++; setDescription(event.target.value); }} />
-      <div className="intake-foot"><button className="button outline" type="button" disabled={generating || description.trim().length < 12} onClick={interpret}><Sparkles size={16} aria-hidden /> {generating ? "Reading workload…" : "Fill from description"}</button><span>{description.length}/{descriptionLimit}</span></div>
-      <p className="feedback" role="status">{message}</p>
-    </div>
-    <form onSubmit={submit} className="workload-form">
-      {drafts.map((row, index) => {
-        const provider = row.values.model ? modelById(row.values.model).provider : "";
-        const inputLabel = (field: Field, label: string) => <>{label}{row.inferred.includes(field) && <small className="inferred">Inferred</small>}</>;
-        return <fieldset className="panel workload" key={row.id}>
-          <legend className="sr-only">Workload {index + 1}</legend>
-          <div className="workload-title"><span className="feature-icon neutral"><Layers size={17} aria-hidden /></span><h3>Workload {index + 1}</h3>{drafts.length > 1 && <button className="icon-button" type="button" aria-label={"Remove workload " + (index + 1)} onClick={() => {
-            if (!window.confirm("Remove workload " + (index + 1) + "?")) return;
-            seq.current++; setReport(undefined); setDrafts((list) => list.filter((item) => item.id !== row.id));
-          }}><Trash2 size={17} aria-hidden /></button>}</div>
-          <div className="field-grid">
-            <label>Provider<select value={provider} onChange={(event) => edit(row.id, "model", models.find((model) => model.provider === event.target.value)?.id ?? "")}>
-              <option value="">Select provider</option>{providers.map((name) => <option key={name}>{name}</option>)}
-            </select></label>
-            <label>{inputLabel("model", "Current model")}<select id={row.id + "-model"} required value={row.values.model} onChange={(event) => edit(row.id, "model", event.target.value)}>
-              <option value="">Select model</option>{models.filter((model) => !provider || model.provider === provider).map((model) => <option key={model.id} value={model.id}>{model.name}</option>)}
-            </select></label>
-            <label>{inputLabel("task", "Task type")}<select id={row.id + "-task"} required value={row.values.task} onChange={(event) => edit(row.id, "task", event.target.value)}>
-              <option value="">Select task</option>{Object.entries(tasks).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
-            </select></label>
-            <label>{inputLabel("quality", "Quality requirement")}<select id={row.id + "-quality"} required value={row.values.quality} onChange={(event) => edit(row.id, "quality", event.target.value)}>
-              <option value="">Select quality</option>{Object.entries(qualities).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
-            </select></label>
-            {numeric.map((field) => {
-              const [label, min, max, placeholder] = labels[field];
-              return <label key={field}>{inputLabel(field, label)}
-                <input id={row.id + "-" + field} type="number" inputMode="numeric" required min={min} max={max} step={1}
-                  value={row.values[field]} placeholder={placeholder} onChange={(event) => edit(row.id, field, event.target.value)} />
-              </label>;
-            })}
+    <div className="worksheet-layout">
+      <div className="worksheet">
+        <div className="worksheet-heading">
+          <div><h2>Workload inputs</h2><p>Enter a typical month of usage for each workflow.</p></div>
+          <button type="button" className="button outline" onClick={useSample}>Load example</button>
+        </div>
+        <details className="intake">
+          <summary>Fill from a description <span className="muted">Optional AI</span></summary>
+          <div className="intake-body">
+            <label htmlFor="description">Describe your workload</label>
+            <p id="intake-help">Your description is sent to the model provider. Leave out secrets and customer data, and review any inferred fields.</p>
+            <textarea id="description" aria-describedby="intake-help" maxLength={descriptionLimit} value={description}
+              placeholder="Describe which models you use, monthly request counts, and typical input and output tokens."
+              onChange={(event) => { seq.current++; setDescription(event.target.value); }} />
+            <div className="intake-foot"><button className="button outline" type="button" disabled={generating || description.trim().length < 12} onClick={interpret}>{generating ? "Reading workload…" : "Fill from description"}</button><span>{description.length}/{descriptionLimit}</span></div>
           </div>
-        </fieldset>;
-      })}
-      <div className="form-actions"><button className="button outline" type="button" disabled={drafts.length >= maxLines} onClick={() => {
-        seq.current++; setReport(undefined); setDrafts((list) => [...list, { ...first, id: crypto.randomUUID() }]);
-      }}><Plus size={17} aria-hidden /> Add workload</button><button className="button dark" type="submit"><CalcIcon size={17} aria-hidden /> Calculate savings <ArrowRight size={17} aria-hidden /></button></div>
-      {formError && <p className="error" role="alert">{formError}</p>}
-    </form>
+        </details>
+        <p className="feedback intake-feedback" role="status">{message}</p>
+        <form onSubmit={submit} className="workload-form">
+          {drafts.map((row, index) => {
+            const provider = row.values.model ? modelById(row.values.model).provider : "";
+            const inputLabel = (field: Field, label: string) => <>{label}{row.inferred.includes(field) && <small className="inferred">Inferred</small>}</>;
+            const numericField = (field: Numeric, hint?: string) => {
+              const [label, min, max, placeholder] = labels[field];
+              const id = row.id + "-" + field;
+              return <div key={field}>
+                <label htmlFor={id}>{inputLabel(field, label)}</label>
+                <input id={id} type="number" inputMode="numeric" required min={min} max={max} step={1}
+                  aria-describedby={hint ? id + "-help" : undefined}
+                  value={row.values[field]} placeholder={placeholder} onChange={(event) => edit(row.id, field, event.target.value)} />
+                {hint && <span className="field-help" id={id + "-help"}>{hint}</span>}
+              </div>;
+            };
+            return <fieldset className="workload" key={row.id}>
+              <legend className="sr-only">Workload {index + 1}</legend>
+              <div className="workload-title"><h3>Workload {index + 1}</h3>{drafts.length > 1 && <button className="icon-button" type="button" aria-label={"Remove workload " + (index + 1)} onClick={() => {
+                if (!window.confirm("Remove workload " + (index + 1) + "?")) return;
+                seq.current++; setReport(undefined); setDrafts((list) => list.filter((item) => item.id !== row.id));
+              }}><Trash2 size={17} aria-hidden /></button>}</div>
+              <div className="field-grid">
+                <label>Provider<select value={provider} onChange={(event) => edit(row.id, "model", models.find((model) => model.provider === event.target.value)?.id ?? "")}>
+                  <option value="">Select provider</option>{providers.map((name) => <option key={name}>{name}</option>)}
+                </select></label>
+                <label>{inputLabel("model", "Current model")}<select id={row.id + "-model"} required value={row.values.model} onChange={(event) => edit(row.id, "model", event.target.value)}>
+                  <option value="">Select model</option>{models.filter((model) => !provider || model.provider === provider).map((model) => <option key={model.id} value={model.id}>{model.name}</option>)}
+                </select></label>
+                <label>{inputLabel("task", "Task type")}<select id={row.id + "-task"} required value={row.values.task} onChange={(event) => edit(row.id, "task", event.target.value)}>
+                  <option value="">Select task</option>{Object.entries(tasks).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
+                </select></label>
+              <label>{inputLabel("quality", "Minimum quality")}<select id={row.id + "-quality"} required value={row.values.quality} onChange={(event) => edit(row.id, "quality", event.target.value)}>
+                  <option value="">Select quality</option>{Object.entries(qualities).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
+                </select></label>
+              </div>
+            <div className="usage-fields">
+              <div className="field-grid volume-fields">
+                {numericField("requests")}{numericField("input")}{numericField("output")}
+              </div>
+              <div className="field-grid savings-fields">
+                {numericField("prefix", "Share of input tokens in a reusable prefix.")}
+                {numericField("batch", "Share of requests that can run in a batch.")}
+              </div>
+              </div>
+            </fieldset>;
+          })}
+          <div className="form-actions"><button className="button outline" type="button" disabled={drafts.length >= maxLines} onClick={() => {
+            seq.current++; setReport(undefined); setDrafts((list) => [...list, { ...first, id: crypto.randomUUID() }]);
+          }}><Plus size={17} aria-hidden /> Add workload</button><button className="button dark" type="submit">Calculate savings <ArrowRight size={17} aria-hidden /></button></div>
+          {formError && <p className="error worksheet-error" role="alert">{formError}</p>}
+        </form>
+      </div>
+      {children}
+    </div>
     {report && <section ref={resultRef} tabIndex={-1} aria-label="Savings report" className="inline-report">
       <ReportBody report={report} date={priceDate} />
       <ReportActions report={report} />
