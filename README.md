@@ -4,12 +4,12 @@ Estimate an LLM API bill, compare credible alternatives and see how each pricing
 
 ## Demo and screenshots
 
-- [Local demo recording](docs/spend-check-demo.webm)
+- [Earlier prototype recording, before the redesign](docs/spend-check-demo.webm)
 - Deployed URL pending. This build is currently local.
 
-![Landing page and example savings](docs/screenshots/01-home.png)
-![Savings report and estimated pricing levers](docs/screenshots/02-report.png)
-![Landing page on mobile](docs/screenshots/03-mobile.png)
+![Editable usage and itemized monthly bill](docs/screenshots/calculator.jpg)
+![Example savings report with assumptions](docs/screenshots/example-report.jpg)
+![Monthly estimate on a phone](docs/screenshots/mobile-estimate.jpg)
 
 ## Quick start
 
@@ -20,7 +20,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000), choose **Use an example**, and calculate savings. The local PGlite database persists public reports, leads and quota counters under `.data/meterline`. The example report is at [/r/example](http://localhost:3000/r/example). Use a test address under `example.test` for a local form demo without email enabled.
+Open [localhost:3000](http://localhost:3000), edit the labeled example, or select **Clear** to start with empty fields. Choose **Load full example** for both simulated workloads. **Calculate savings** compares plans using the selected quality tier and workload assumptions. The local PGlite database persists public reports, leads and quota counters under `.data/meterline`. The example report is at [/r/example](http://localhost:3000/r/example). Use a test address under `example.test` for a local form demo without email enabled.
 
 ```sh
 npm run lint
