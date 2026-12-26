@@ -4,7 +4,7 @@ Estimate an LLM API bill, compare credible alternatives and see how each pricing
 
 ## Demo and screenshots
 
-- [Earlier prototype demo recording, before the redesign](docs/spend-check-demo.webm)
+- [Current design demo (42 seconds)](docs/spend-check-demo.webm)
 - [Live production calculator](https://meterline-spend-check.vercel.app/)
 - [Example report](https://meterline-spend-check.vercel.app/r/example)
 - [Mobile Lighthouse report, 26 December 2026](https://pagespeed.web.dev/analysis/https-meterline-spend-check-vercel-app/qcypm4kmu8827o4pzv6y84?form_factor=mobile)

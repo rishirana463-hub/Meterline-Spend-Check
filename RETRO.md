@@ -24,6 +24,8 @@ The brief’s example says “GPT-4-class” and mentions a long system prompt w
 
 The later change I can verify is in the intake route tests. They simulate a provider response with `requests: "invalid"`. The validator rejects the string, the route shows the manual fallback, and the visitor can finish the estimate by hand. That was an automated fixture, with no live provider call and no claim that I ran the test myself.
 
+A follow-up production check by Codex reached the manual fallback for English, Hinglish and vague descriptions. The OpenAI key was absent from Production, so these checks did not exercise model extraction. The outcomes are recorded in [PROMPTS.md](PROMPTS.md#production-checks).
+
 ## 4. Use of AI coding tools
 
 I used Codex to help build Meterline, read the assignment and check whether the app ran. It drafted code and copy, checked provider documentation, wrote and ran tests, and verified the browser flow. When I asked it to run an earlier local build, it reported fixing two stale dependency links before the homepage, sample report and preview image loaded. That diagnosis came from Codex. I didn’t independently trace the dependency issue.
@@ -34,12 +36,8 @@ I used Codex’s technical checks as evidence about specific behavior, such as w
 
 ## 5. Self-rating
 
-I give myself 10/10 overall.
-
-**TODO (candidate):** Confirm a rating from 1 to 10 and one sentence of reasoning for each item. The finished answer should be 150–400 words.
-
-- Discipline — TODO
-- Code quality — TODO
-- Design sense — TODO
-- Problem-solving — TODO
-- Product thinking — TODO
+- **Discipline — 5/10.** I started on December 22, but my published commits cover only December 22 and 26. I didn’t spread my published progress across the week. Next time I’d set a small daily goal and commit progress each day.
+- **Code quality — 7/10.** All 25 tests passed, along with lint, type-check and CI. A later branch review still found two calculator defects, so the early tests missed important cases.
+- **Design sense — 6/10.** I noticed the first version looked like a generic AI-generated site and pushed for a redesign. I relied on AI for the design thinking and layout decisions, so I had less ownership of the result than I’d like.
+- **Problem-solving — 6/10.** I could spot problems like the generic design and direct AI to work on them. I relied on it for much of the technical fixing, and I need to get better at debugging on my own.
+- **Product thinking — 6/10.** Teams can overpay when they use one expensive model for every task. I wanted them to have a clear, trustworthy way to compare cheaper options. I still haven’t validated that problem or the tool through completed customer interviews.

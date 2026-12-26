@@ -1,6 +1,6 @@
 # Customer conversations
 
-Three real interviews are pending. This assistant-authored guide and notes template can be used for each 10–15 minute conversation. Obtain the participant’s permission before recording or quoting.
+As of December 26, the candidate confirmed that no customer interviews have been completed. All three records are pending. Use this guide for each 10–15 minute conversation. Obtain the participant’s permission before recording or quoting.
 
 ## Interview guide
 

@@ -4,7 +4,7 @@ AI-assisted observations are attributed below. TODOs need the candidate's actual
 
 ## Day 1 — 2026-12-22
 
-**Hours worked:** TODO — candidate's actual hours.
+**Hours worked:** 6
 
 **Shipped today:** The prototype commit (`be02267`) records the local estimator, provider catalog, deterministic savings engine, intake validation and fallback, shareable reports, leads, preview images and tests. The later commits that day record the UI redesign, preview copy and desktop polish.
 
@@ -16,44 +16,44 @@ AI-assisted observations are attributed below. TODOs need the candidate's actual
 
 ## Day 2 — 2026-12-23
 
-**Hours worked:** TODO — actual hours, or 0 with the real reason if taken off.
+**Hours worked:** 2
 
-**Shipped today:** TODO — actual work.
+**Shipped today:** I don’t remember what I worked on.
 
-**Learned:** TODO — actual observation.
+**Learned:** I don’t recall a specific finding.
 
-**Stuck on:** TODO — actual blocker, if any.
+**Stuck on:** I don’t remember any specific blocker.
 
-**Tomorrow:** TODO — actual plan, if recorded.
+**Tomorrow:** No plan recorded.
 
 ## Day 3 — 2026-12-24
 
-**Hours worked:** TODO — actual hours, or 0 with the real reason if taken off.
+**Hours worked:** 1
 
-**Shipped today:** TODO — actual work.
+**Shipped today:** I don’t remember what I worked on.
 
-**Learned:** TODO — actual observation.
+**Learned:** I don’t recall a specific finding.
 
-**Stuck on:** TODO — actual blocker, if any.
+**Stuck on:** I don’t remember any specific blocker.
 
-**Tomorrow:** TODO — actual plan, if recorded.
+**Tomorrow:** No plan recorded.
 
 ## Day 4 — 2026-12-25
 
-**Hours worked:** TODO — actual hours, or 0 with the real reason if taken off.
+**Hours worked:** 1.5
 
-**Shipped today:** TODO — actual work.
+**Shipped today:** I don’t remember what I worked on.
 
-**Learned:** TODO — actual observation.
+**Learned:** I don’t recall a specific finding.
 
-**Stuck on:** TODO — actual blocker, if any.
+**Stuck on:** I don’t remember any specific blocker.
 
-**Tomorrow:** TODO — actual plan, if recorded.
+**Tomorrow:** No plan recorded.
 
 
 ## Day 5 — 2026-12-26
 
-**Hours worked:** TODO — candidate's actual hours.
+**Hours worked:** 1.5 (reported as of December 26)
 
 **Shipped today:** AI-assisted work added the itemized bill, tightened provider eligibility and AI draft review, enforced the rolling spend cap and deployed the calculator. Repository history records these changes and the Supabase TLS fix. A second review reproduced two plan-selection defects. Commit `14b7c11` fixed both and added regression coverage. Production checks confirmed the new behavior.
 

@@ -198,3 +198,15 @@ The schema is shared with the server validator. Missing values remain null and t
 During design review, the example “GPT-4-class, long system prompt” exposed an ambiguity: a specific model and token count cannot be derived from that text. The prompt requires null fields when information is insufficient. A fabricated exact model ID and numeric strings were rejected by the validator in local tests. A live prompt iteration has not been conducted on a provider key.
 
 **TODO — live prompt comparison.** Once production intake is configured, record the exact early prompt, one workload input, its raw structured response or validation failure, and the result of submitting the same input to the revised prompt. Report the actual outcome even if both versions behave the same.
+
+## Production checks
+
+On 2026-12-26, the public intake endpoint received these synthetic descriptions:
+
+| Case | Input | Expected extraction once enabled |
+|---|---|---|
+| English | Our support chatbot uses GPT-6.3 Astra for 40,000 requests per month. Each request averages 5,800 input and 450 output tokens. A shared prefix is 70% of input. All requests are live and good enough is fine. | Model `gpt-6.3-astra`, 40,000 requests, 5,800 input, 450 output, 70% prefix, 0% batch, chat and balanced quality. |
+| Hinglish | Hum GPT-6.3 Astra se support chat chalate hain. Mahine mein 40,000 requests hoti hain, har request mein 5,800 input aur 450 output tokens. 70% input same prefix hai, saari requests live hain. Good enough quality chahiye. | Same fields as the English case. |
+| Vague | We use a GPT-4-class model for a support bot with a long system prompt. I do not know the volume or token counts. | Leave the exact model, request volume, input and output token counts null. |
+
+All three returned HTTP 503 with the message “AI intake is offline. Add the details manually below.” Vercel showed no production `OPENAI_API_KEY`. The route stops before reserving spend or calling the model in this state. This verifies the manual fallback only. A live extraction test and any resulting prompt regression remain TODO.
