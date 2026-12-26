@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { modelById } from "../src/lib/catalog";
-import { analyseLine, calculate, costs, listCharges } from "../src/lib/engine";
+import { analyseLine, calculate, costs, listCharges, orderedLevers } from "../src/lib/engine";
 import { sample, type Line } from "../src/lib/workload";
 
 const near = (value: number, expected: number) => assert.ok(Math.abs(value - expected) < 1e-8, value + " ≠ " + expected);
@@ -97,4 +97,9 @@ test("Astra and Sol enforce their separate maximum input size", () => {
     const result = analyseLine({ ...standard, quality:"economy", input:922_001, output:1, model:"gpt-6-luna" });
     assert.ok(!result.options.some(option => option.id === id));
   }
+});
+
+test("published JSONB snapshots retain the intended lever display order", () => {
+  const reordered = { batch:10, cache:5, model:50, commitment:4, routing:0 };
+  assert.deepEqual(orderedLevers(reordered), [["model",50],["routing",0],["cache",5],["batch",10],["commitment",4]]);
 });

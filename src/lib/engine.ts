@@ -9,6 +9,9 @@ export const leverNames = {
   batch: "Batch processing", commitment: "Committed capacity",
 } as const;
 export type Lever = keyof typeof leverNames;
+export function orderedLevers(levers: Record<Lever, number>) {
+  return (Object.keys(leverNames) as Lever[]).map(key => [key, levers[key]] as const);
+}
 
 const qualityFloor = { economy: 1, balanced: 2, frontier: 3 } as const;
 export const tierNames = { 1: "Economy", 2: "Balanced", 3: "Frontier" } as const;

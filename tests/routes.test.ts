@@ -70,6 +70,13 @@ test("intake route validates successful, malformed, incomplete and timeout provi
     const connection = await db();
     await connection.query("UPDATE rolling_intake_budget SET attempts = ARRAY[now() - interval '25 hours']");
     assert.equal(await reserveIntake(), true);
+    // First IP already made four attempts. Four more hit its hourly limit while
+    // the refreshed rolling global allowance still has capacity.
+    for (let i = 0; i < 4; i++) assert.equal((await send("intake-a")).status, 200);
+    const limited = await send("intake-a");
+    assert.equal(limited.status, 429);
+    assert.match((await limited.json()).error, /intake limit/i);
+    assert.equal((await send("different-ip")).status, 200);
   } finally {
     globalThis.fetch = original;
     delete process.env.OPENAI_API_KEY;

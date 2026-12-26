@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Info } from "lucide-react";
-import { cacheHit, commitment, easyShare, leverNames, type Lever, type Report } from "@/lib/engine";
+import { cacheHit, commitment, easyShare, leverNames, orderedLevers, type Report } from "@/lib/engine";
 import { headlineMoney, money, number } from "@/lib/format";
 import { qualities, tasks, usesSample } from "@/lib/workload";
 
@@ -10,7 +10,7 @@ export function ReportBody({ report, date, example = false, standalone = false }
   const simulated = example || usesSample(report.details.map(item => item.line));
   const ratio = report.current > 0 ? report.monthly / report.current : 0;
   const reduction = ratio > 0.999 && ratio < 1 ? ">99.9%" : ratio > 0 && ratio < 0.001 ? "<0.1%" : percentage.format(ratio);
-  const totals = Object.entries(report.levers) as [Lever, number][];
+  const totals = orderedLevers(report.levers);
   const beforeCommitment = report.optimized + report.levers.commitment;
   const Heading = standalone ? "h1" : "h2";
   const SectionHeading = standalone ? "h2" : "h3";
