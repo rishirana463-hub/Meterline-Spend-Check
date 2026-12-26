@@ -33,9 +33,13 @@ export async function readJson<T>(request: Request, schema: ZodType<T>, limit: n
 }
 
 export function errorResponse(error: unknown, fallback: string) {
-  return error instanceof RequestError
-    ? Response.json({ error: error.message }, { status: error.status })
-    : Response.json({ error: fallback }, { status: 503 });
+  if (error instanceof RequestError) return Response.json({ error: error.message }, { status: error.status });
+  // Report only bounded diagnostic codes; never log descriptions, contacts,
+  // credentials, provider responses, or raw database error messages.
+  const code = error && typeof error === "object" && "code" in error && typeof error.code === "string"
+    && /^[A-Z0-9_]{1,32}$/.test(error.code) ? error.code : "UNCLASSIFIED";
+  console.warn("Meterline upstream failure", code);
+  return Response.json({ error: fallback }, { status: 503 });
 }
 
 export function publicOrigin(request?: Request) {

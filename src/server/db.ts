@@ -31,7 +31,19 @@ async function connect(): Promise<Database> {
     throw new Error("DATABASE_URL is required on Vercel");
   }
   if (process.env.DATABASE_URL) {
-    return new Pool({ connectionString: process.env.DATABASE_URL, max: 3, connectionTimeoutMillis: 4000 });
+    const ca = process.env.DATABASE_CA_PEM;
+    const connectionString = new URL(process.env.DATABASE_URL);
+    // pg-connection-string would otherwise replace the explicit SSL object.
+    // Supply the provider's official root and retain hostname verification.
+    if (ca) for (const option of ["sslmode", "sslrootcert", "sslcert", "sslkey", "ssl"]) {
+      connectionString.searchParams.delete(option);
+    }
+    return new Pool({
+      connectionString: connectionString.href,
+      ...(ca ? { ssl: { ca, rejectUnauthorized: true } } : {}),
+      max: 3,
+      connectionTimeoutMillis: 4000,
+    });
   }
   // An empty local database is bootstrapped automatically. Hosted deployments run schema.sql once.
   const path = process.env.LOCAL_DB_DIR ?? ".data/meterline";
