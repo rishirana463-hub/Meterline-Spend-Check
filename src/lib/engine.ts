@@ -48,16 +48,22 @@ export function analyseLine(line: Line) {
   const current = modelById(line.model);
   const baseline = costs(current, line);
   const compatible = models.filter((model) => supportsTokens(model, line.input, line.output));
-  const candidates = compatible.filter((model) => !model.preview && model.tiers[line.task] >= qualityFloor[line.quality]);
+  const floor = qualityFloor[line.quality];
+  const currentMeetsFloor = current.tiers[line.task] >= floor;
+  const candidates = compatible.filter((model) => !model.preview && model.tiers[line.task] >= floor);
   const options = candidates.map((model) => ({ model, cost: costs(model, line) }))
-    .sort((a, b) => a.cost.list - b.cost.list || b.model.tiers[line.task] - a.model.tiers[line.task]);
-  const cheaper = options.filter((option) => option.cost.list < baseline.list);
-  const keep = { model: current, cost: baseline };
-  const direct = cheaper.reduce((best, option) => option.cost.final < best.cost.final ? option : best, keep);
+    .sort((a, b) => a.cost.final - b.cost.final || b.model.tiers[line.task] - a.model.tiers[line.task] || a.cost.list - b.cost.list);
+  const bestOption = options[0];
+  const keep = {
+    model: current,
+    cost: currentMeetsFloor ? baseline : { list: baseline.list, cached: baseline.list, final: baseline.list },
+  };
+  const direct = bestOption && bestOption.cost.final < keep.cost.final ? bestOption : keep;
+  const noSavingsPlan = !currentMeetsFloor && direct === keep;
 
   // Routing is an alternative to a full switch. Only lower-risk task types get an easy lane.
   const eligibleToRoute = (line.task === "chat" || line.task === "extraction" || line.task === "summary" || line.task === "rag")
-    && line.quality !== "frontier" && current.tiers[line.task] >= qualityFloor[line.quality];
+    && line.quality !== "frontier" && currentMeetsFloor;
   const easyRequests = Math.floor(line.requests * easyShare);
   const retained = costs(current, line, line.requests - easyRequests);
   const easyOptions = eligibleToRoute && easyRequests > 0 ? compatible.filter((model) =>
@@ -74,7 +80,7 @@ export function analyseLine(line: Line) {
   const chosen = routed && routing ? routing.total : direct.cost;
   const switched = !routed && direct.model.id !== current.id;
   const beforeCommitment = chosen.final;
-  const committed = beforeCommitment * commitment;
+  const committed = noSavingsPlan ? 0 : beforeCommitment * commitment;
   const levers: Record<Lever, number> = {
     model: switched ? baseline.list - chosen.list : 0,
     routing: routed ? baseline.list - chosen.list : 0,
@@ -83,20 +89,18 @@ export function analyseLine(line: Line) {
     commitment: committed,
   };
 
-  // Keep the three cheapest eligible list-price alternatives visible; the modeled plan above may differ after discounts.
-
   return {
     line, current: current.name, currentProvider: current.provider, baseline: baseline.list,
-    recommended: routed && routing ? current.name + " + " + routing.model.name : direct.model.name,
-    reason: routed && routing
-      ? "Keep the current model for difficult requests and test " + routing.model.name + " on the easy lane."
-      : switched
-        ? direct.model.name + " meets the estimated " + tierNames[qualityFloor[line.quality]].toLowerCase() + " tier for this task and lowers the modeled bill."
-        : current.preview
-          ? "Your current model is a preview. No cheaper production option meets the modeled constraints; confirm production availability before relying on this plan."
-        : current.tiers[line.task] < qualityFloor[line.quality]
-          ? "The current model is below your selected tier. A quality upgrade may raise cost, so this projection keeps your current model."
-          : "Keeping the current model gives the lowest modeled bill among the eligible plans compared.",
+    recommended: noSavingsPlan ? "No qualifying savings plan" : routed && routing ? current.name + " + " + routing.model.name : direct.model.name,
+    reason: noSavingsPlan
+      ? "The current model falls below your selected quality tier. No qualifying option reduces the current list-price bill before the assumed capacity discount."
+      : routed && routing
+        ? "Keep the current model for difficult requests and test " + routing.model.name + " on the easy lane."
+        : switched
+          ? direct.model.name + " meets the estimated " + tierNames[floor].toLowerCase() + " tier for this task and lowers the modeled bill."
+          : current.preview
+            ? "Your current model is a preview. No cheaper production option meets the modeled constraints. Confirm production availability before relying on this plan."
+            : "Keeping the current model gives the lowest modeled bill among the eligible plans compared.",
     options: options.slice(0, 3).map(({ model, cost }) => ({
       id: model.id, name: model.name, provider: model.provider, tier: tierNames[model.tiers[line.task]],
       standard: cost.list, optimized: cost.final, inputRate: ratesFor(model, line.input).input,

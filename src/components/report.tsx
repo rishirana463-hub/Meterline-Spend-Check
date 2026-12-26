@@ -11,6 +11,7 @@ export function ReportBody({ report, date, example = false, standalone = false }
   const ratio = report.current > 0 ? report.monthly / report.current : 0;
   const reduction = ratio > 0.999 && ratio < 1 ? ">99.9%" : ratio > 0 && ratio < 0.001 ? "<0.1%" : percentage.format(ratio);
   const totals = orderedLevers(report.levers);
+  const chartScale = Math.max(report.monthly, ...totals.map(([, amount]) => Math.abs(amount)));
   const beforeCommitment = report.optimized + report.levers.commitment;
   const Heading = standalone ? "h1" : "h2";
   const SectionHeading = standalone ? "h2" : "h3";
@@ -46,7 +47,7 @@ export function ReportBody({ report, date, example = false, standalone = false }
     <section className="breakdown">
       <div className="breakdown-title"><SectionHeading>Where the savings come from</SectionHeading><span className="data-label">USD / month</span></div>
       <ul className="chart" aria-label="Monthly contribution by savings lever">
-        {totals.map(([key, amount]) => <li key={key}><span>{key === "commitment" ? "Capacity assumption" : leverNames[key]}</span><span className="chart-track" aria-hidden><i className={key === "commitment" ? "assumed" : undefined} style={{ width: Math.min(100, (report.monthly > 0 ? amount / report.monthly : 0) * 100) + "%" }} /></span><strong>{money(amount)}</strong></li>)}
+        {totals.map(([key, amount]) => <li key={key}><span>{key === "commitment" ? "Capacity assumption" : leverNames[key]}</span><span className="chart-track" aria-hidden><i className={amount < 0 ? "added-cost" : key === "commitment" ? "assumed" : undefined} style={{ width: (chartScale > 0 ? Math.abs(amount) / chartScale * 100 : 0) + "%" }} /></span><strong>{money(amount)}</strong></li>)}
       </ul>
       <details className="assumptions"><summary>Calculation assumptions</summary>
         <p>We compare keeping the current model, switching, and routing. Caching assumes up to {percentage.format(cacheHit)} of eligible prefixes are cache hits. Batch pricing applies to requests that can wait, following provider-specific rules. The hypothetical {percentage.format(commitment)} capacity discount applies to the remaining bill.</p>

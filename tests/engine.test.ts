@@ -32,6 +32,24 @@ test("frontier quality gates all direct comparison options", () => {
   assert.ok(result.options.every((option) => option.tier === "Frontier"));
   assert.equal(result.routing, null);
 });
+test("an equal-list-price switch can lower the bill after caching", () => {
+  const result = analyseLine({
+    ...standard, model: "claude-opus-5.6", requests: 10_000, input: 10_000, output: 0,
+    task: "chat", prefix: 100,
+  });
+  assert.equal(result.recommended, "Gemini Carbon");
+  near(result.baseline, 400);
+  near(result.beforeCommitment, 96);
+  near(result.baseline - result.optimized, Object.values(result.levers).reduce((sum, value) => sum + value, 0));
+});
+test("a current model below the selected quality floor does not earn modeled savings without a qualifying plan", () => {
+  const result = analyseLine({ ...standard, model: "ministral-3b-2512", task: "chat" });
+  assert.equal(result.recommended, "No qualifying savings plan");
+  assert.ok(result.options.length > 0);
+  assert.ok(result.options.every(option => option.tier === "Frontier"));
+  near(result.baseline, result.optimized);
+  assert.ok(Object.values(result.levers).every(amount => amount === 0));
+});
 test("model options cannot exceed their context or output limits", () => {
   const result = analyseLine({ ...standard, quality:"economy", input:500_000, output:100_000 });
   assert.ok(result.options.length > 0);
