@@ -6,12 +6,14 @@ The first audience is the engineering lead at a seed to Series A B2B software co
 
 The trigger is a sharp invoice increase after the assistant gains adoption, or an upcoming renewal that forces finance to ask which traffic deserves an expensive model. Likely searches include “LLM API monthly cost calculator,” “GPT versus Claude cost with prompt caching,” and “batch pricing support ticket classification.” The first page should answer the cost question with a believable example and put workload input alongside it. The report should be good enough to paste into a planning discussion with engineering and finance.
 
-## First 100 visitors in 30 days
+## First 100 users in 30 days
 
-- **30 visitors from communities.** Publish the support bot and nightly tagging example as a transparent worked calculation on Show HN. Share the methodology with the AI engineering community around Latent Space and MLOps Community where community rules allow. Answer implementation questions and explain how a team can substitute its own figures. Track visits and report starts using individual source links.
-- **25 visitors from newsletter mentions.** Offer a concise calculator walkthrough with reproducible numbers to smaller AI engineering writers and the Latent Space newsletter. Pitch it as a reference for an article on inference pricing. Two qualified mentions at about 12–13 visits each would meet the target.
-- **25 visitors from founder outreach.** Identify engineering leads who have publicly discussed an LLM bill or model migration. Send 30 individual notes that address their posts and ask whether the projected report would answer the question. Request one internal forward from engaged teams. Reuse outreach time for interview recruitment when the person is interested.
-- **20 visitors from the Meterline operator channel.** In a real Meterline routing product, show a contextual cost review invitation to eligible teams after a stable month of metered usage. Link to a browser-filled estimate after user consent. A generic calculator does not have access to the opt-in gateway usage context. The MVP has no live gateway connection.
+A user means a completed estimate, not a page view. The acquisition allocations below target 100 completed estimates. Planning assumption: half of qualified visitors finish the worksheet; that requires about 200 qualified visits and will be revised after measuring actual conversion.
+
+- **30 users from communities.** Publish the support bot and nightly tagging example as a transparent worked calculation on Show HN. Share the methodology with the AI engineering community around Latent Space and MLOps Community where community rules allow. Answer implementation questions and explain how a team can substitute its own figures. Track visits and report starts using individual source links.
+- **25 users from newsletter mentions.** Offer a concise calculator walkthrough with reproducible numbers to smaller AI engineering writers and the Latent Space newsletter. Pitch it as a reference for an article on inference pricing. Two qualified mentions at about 12–13 visits each would meet the target.
+- **25 visitors from founder outreach.** Identify engineering leads who have publicly discussed an LLM bill or model migration. Send 60 individual notes that address their posts and ask whether the projected report would answer the question. Request one internal forward from engaged teams. Reuse outreach time for interview recruitment when the person is interested.
+- **20 users from the Meterline operator channel.** In a real Meterline routing product, show a contextual cost review invitation to at least 40 eligible teams after a stable month of metered usage. Link to a browser-filled estimate after user consent. A generic calculator does not have access to the opt-in gateway usage context. The MVP has no live gateway connection.
 
 ## First-week signal
 

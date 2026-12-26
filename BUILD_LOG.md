@@ -4,7 +4,7 @@ AI-assisted session record. Candidate work and time can be added from the candid
 
 ## Day 1 — 2026-12-22
 
-**Hours worked:** See session timestamps for AI-assisted work. Candidate hours unrecorded.
+**Hours worked:** Candidate time unrecorded; fill from actual records only.
 
 **Shipped today:** Local multi-workload estimator, provider catalog, deterministic savings engine, intake validation and fallback, shareable report snapshots, lead storage, preview images, tests and operating notes.
 
@@ -13,3 +13,16 @@ AI-assisted session record. Candidate work and time can be added from the candid
 **Stuck on:** Fresh installs initially failed to publish because the embedded database’s parent directory was missing. Fixed initialization to create it. Live providers and external publication remain outside this local run.
 
 **Tomorrow:** Confirm first customer interview questions and compare the estimates against real billing examples when available.
+
+
+## Day 5 — 2026-12-26
+
+**Hours worked:** Candidate time unrecorded; fill from actual records only.
+
+**Shipped today:** Redesigned the calculator and results, audited all eight PDF pages, rechecked official rate cards, removed unsupported caching discounts and preview recommendations, gated AI-generated draft calculation on review, added a rolling spend cap and local route tests.
+
+**Learned:** The third DeepSeek offer is a distinct hosted checkpoint, not a third direct provider model. A reservation based on an assumed 50,000 tokens could not prove a hard cap, so the revised reservation uses the full published context limit and a rolling database row.
+
+**Stuck on:** No real candidate interviews, hosted database, verified sender, OpenAI key, remote repository, CI run or deployed URL evidenced locally. The Git history has only two distinct verified dates.
+
+**Tomorrow:** Candidate to complete genuine interviews, add actual work records and personal ratings, configure hosted services, and verify the public submission. Do not retroactively invent any missing dates or hours.
