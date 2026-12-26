@@ -1,5 +1,12 @@
 # Credex Round 1 submission audit — 26 December 2026
 
+## Verification after the original audit
+
+- GitHub now has all 16 preserved commits on `main`. The published tip `9b535b8` matches the local submission copy, and [CI passed on that commit](https://github.com/rishirana463-hub/Meterline-Spend-Check/actions/runs/51915371859). The original audit rows on the empty repository and missing CI run are historical. The commit dates are still December 22 and 26, two of the five required days.
+- Production accepted a new synthetic report with HTTP 201. A separate request opened [the report](https://meterline-spend-check.vercel.app/r/e36e16bd-aec9-47bf-ab6e-29714ce409d7) with HTTP 200, and its preview route returned HTTP 200 with `image/png`.
+- A fresh mobile Lighthouse run against the public homepage scored 99 Performance, 100 Accessibility and 100 Best Practices. `npm.cmd test` passed all 23 tests, including local rate-limit and concurrent spend-reservation checks.
+- The live intake returned HTTP 503 with the manual fallback. Real OpenAI inference and Resend delivery remain unverified. The checked-in customer conversations, six-day work record and candidate self-ratings are still incomplete. The form has not been submitted in this session.
+
 | Risk | PDF page / requirement | Status after audit | Evidence / blocker |
 |---|---|---|---|
 | Critical | 7 — Three real 10–15 minute customer conversations | NEEDS ME | CUSTOMER_CONVERSATIONS.md contains recruitment guide and placeholders, zero verified conversations. Each must be 150–300 words with name/initials, role, stage, spend, at least 3 direct quotes, surprising finding and resulting actual change. |

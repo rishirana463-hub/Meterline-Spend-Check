@@ -9,7 +9,7 @@ Estimate an LLM API bill, compare credible alternatives and see how each pricing
 - [Example report](https://meterline-spend-check.vercel.app/r/example)
 - [Mobile Lighthouse report, 26 December 2026](https://pagespeed.web.dev/analysis/https-meterline-spend-check-vercel-app/qcypm4kmu8827o4pzv6y84?form_factor=mobile)
 
-Production manual calculations, AI-off fallback, public report publishing and lead persistence are verified. Live AI and transactional email are pending keys and a real integration check.
+Production manual calculations, AI-off fallback, public report publishing and lead persistence are verified. Live AI and transactional email are pending keys and a real integration check. The [model tier notes](MODEL_TIERS.md) document where provider catalogs or quality evidence limit comparisons.
 
 ![Editable usage and itemized monthly bill](docs/screenshots/calculator.jpg)
 ![Example savings report with assumptions](docs/screenshots/example-report.jpg)
@@ -54,8 +54,9 @@ Copy `.env.example` to `.env.local` only to enable integrations or override defa
 
 1. Import the repository as a Next.js project. Configure Node.js 22 or later.
 2. Run [db/schema.sql](db/schema.sql) in the target Postgres database under the app’s schema owner. Use a dedicated database login (optional [least-privilege role](db/hosted-role.sql)) with a pooled TLS connection and set `DATABASE_URL`.
-3. Set the production origin and service variables above. Deploy.
-4. Open the production example report in a signed-out browser. Create a public link, verify its PNG, email a report to an address you control, test intake on a real key and run mobile Lighthouse on production.
+3. Set the production origin and service variables above. In the existing [Vercel project settings](https://vercel.com/jogger/meterline-spend-check/settings/environment-variables), add `OPENAI_API_KEY`, `RESEND_API_KEY` and `REPORT_FROM` to Production to enable intake and email. Use a dedicated OpenAI project key and a sender address on a verified Resend domain.
+4. Redeploy after changing the production variables.
+5. Open the production example report in a signed-out browser. Create a public link, verify its PNG, email a report to an address you control, test intake on a real key and run mobile Lighthouse on production.
 
 ## Decisions
 

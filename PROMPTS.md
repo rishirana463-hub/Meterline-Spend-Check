@@ -196,3 +196,5 @@ Use integer percentages from 0 to 100. Never insert secrets or raw prompt text. 
 The schema is shared with the server validator. Missing values remain null and the visitor must review and complete the manual form before calculation. The intake model is GPT-6 Luna, output is capped at 2,300 tokens, and there are no tools or retries. A failure or budget limit leaves the workload form usable.
 
 During design review, the example “GPT-4-class, long system prompt” exposed an ambiguity: a specific model and token count cannot be derived from that text. The prompt requires null fields when information is insufficient. A fabricated exact model ID and numeric strings were rejected by the validator in local tests. A live prompt iteration has not been conducted on a provider key.
+
+**TODO — live prompt comparison.** Once production intake is configured, record the exact early prompt, one workload input, its raw structured response or validation failure, and the result of submitting the same input to the revised prompt. Report the actual outcome even if both versions behave the same.

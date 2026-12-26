@@ -8,6 +8,8 @@ Run `npm test` after `npm ci`. The suite uses the Node test runner through tsx.
 | tests/engine.test.ts | Itemized input and output charges reconcile to a multi-workload report. |
 | tests/engine.test.ts | The live bill and report agree at and above the long-context threshold. |
 | tests/engine.test.ts | Frontier quality filters comparisons and disables easy-lane routing. |
+| tests/engine.test.ts | A same-list-price eligible model can win after caching and savings still reconcile. |
+| tests/engine.test.ts | A below-floor current model gets zero savings if no qualifying option lowers the bill. |
 | tests/engine.test.ts | Comparator enforces model context and output limits. |
 | tests/engine.test.ts | Short prefixes and cold single requests do not receive impossible cache hits. |
 | tests/engine.test.ts | OpenAI reads and writes apply to prefix only, then batch composes with that calculation. |
@@ -25,10 +27,10 @@ Run `npm test` after `npm ci`. The suite uses the Node test runner through tsx.
 | tests/engine.test.ts | Astra and Sol separate maximum-input limits are enforced. |
 | tests/engine.test.ts | Persisted JSONB objects retain the intended lever display order. |
 | tests/routes.test.ts | AI-off and overlong requests return manual-safe errors. |
-| tests/routes.test.ts | Fixture success, invalid response, incomplete response and timeout; concurrent attempts stop at the rolling $4.80 cap expired reservations are freed, and IP-specific intake throttling is enforced independently. |
+| tests/routes.test.ts | Covers fixture success, invalid and incomplete responses, and timeouts. Checks the shared rolling $4.80 cap, reservation expiry, and independent per-IP throttling. |
 | tests/routes.test.ts | Unique server-generated reports, offline lead persistence, ineligible signup rejection, stubbed Resend delivery and deduplication, private contacts, and lead IP rate limit. |
 
-The route tests use in-memory Postgres (PGlite) and stub outbound requests; they never contact OpenAI or Resend. On 2026-12-26 all 23 tests passed via the esbuild-bundled test files and Node's test runner (this local restricted Windows environment prevented tsx from spawning its child process). The standard npm test command remains configured for GitHub Actions. Production integrations still require separate verification.
+The route tests use in-memory Postgres (PGlite) and stub outbound requests. On 2026-12-26 the two new engine regressions each failed on the old selection logic and all 25 tests passed with `npm test` after the fix. Live OpenAI inference and Resend delivery require separate verification.
 
 ## Redesign checks on 2026-12-26
 

@@ -10,21 +10,28 @@ Three real interviews are pending. This assistant-authored guide and notes templ
 4. Could you fill the workload form using information you already have? Where would you get token averages and cache information?
 5. What would you need to see in this report before sharing it or agreeing to a call? Which fields would you keep private?
 
-## Interview 1 — pending
+## Interview 1 — TODO
 
-- Participant name or initials, role and company stage
-- Date, duration and approximate reported monthly spend
-- Three direct quotes, transcribed with consent
-- Most surprising observation
-- Product change or decision and the reason
-- Open questions
+- Participant initials, role and company stage — TODO
+- Date, duration and approximate monthly LLM spend — TODO
+- Three exact quotes — TODO
+- Most surprising finding — TODO
+- Actual product change and its reason — TODO
 
-## Interview 2 — pending
+## Interview 2 — TODO
 
-Use the same fields. Recruit an engineering lead responsible for routing or caching.
+- Participant initials, role and company stage — TODO
+- Date, duration and approximate monthly LLM spend — TODO
+- Three exact quotes — TODO
+- Most surprising finding — TODO
+- Actual product change and its reason — TODO
 
-## Interview 3 — pending
+## Interview 3 — TODO
 
-Use the same fields. Recruit a founder or engineer running both live and nightly workloads.
+- Participant initials, role and company stage — TODO
+- Date, duration and approximate monthly LLM spend — TODO
+- Three exact quotes — TODO
+- Most surprising finding — TODO
+- Actual product change and its reason — TODO
 
 Once these conversations occur, record each in 150–300 words and confirm quotes against actual notes.
