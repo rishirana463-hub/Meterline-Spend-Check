@@ -209,4 +209,6 @@ On 2026-12-26, the public intake endpoint received these synthetic descriptions:
 | Hinglish | Hum GPT-6.3 Astra se support chat chalate hain. Mahine mein 40,000 requests hoti hain, har request mein 5,800 input aur 450 output tokens. 70% input same prefix hai, saari requests live hain. Good enough quality chahiye. | Same fields as the English case. |
 | Vague | We use a GPT-4-class model for a support bot with a long system prompt. I do not know the volume or token counts. | Leave the exact model, request volume, input and output token counts null. |
 
-All three returned HTTP 503 with the message “AI intake is offline. Add the details manually below.” Vercel showed no production `OPENAI_API_KEY`. The route stops before reserving spend or calling the model in this state. This verifies the manual fallback only. A live extraction test and any resulting prompt regression remain TODO.
+Before the Production key was configured, all three returned HTTP 503 with the message “AI intake is offline. Add the details manually below.” The route stopped before reserving spend or calling the model.
+
+After configuring the key and redeploying on 2026-12-26, all three returned HTTP 200. English and Hinglish returned identical fields matching the expected values above and flagged `task`, `quality` and `batch` as inferred. The vague case returned `task: "chat"` as inferred and left model, volume, token counts, quality, prefix and batch null. All three matched expectations. No live prompt failure was observed in these cases.

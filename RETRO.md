@@ -24,7 +24,7 @@ The brief’s example says “GPT-4-class” and mentions a long system prompt w
 
 The later change I can verify is in the intake route tests. They simulate a provider response with `requests: "invalid"`. The validator rejects the string, the route shows the manual fallback, and the visitor can finish the estimate by hand. That was an automated fixture, with no live provider call and no claim that I ran the test myself.
 
-A follow-up production check by Codex reached the manual fallback for English, Hinglish and vague descriptions. The OpenAI key was absent from Production, so these checks did not exercise model extraction. The outcomes are recorded in [PROMPTS.md](PROMPTS.md#production-checks).
+Codex first checked that the production manual fallback appeared while the key was absent. After I configured the key, Codex tested the same English, Hinglish and vague descriptions against the live model. English and Hinglish returned the same fields, and the vague description left missing values blank. Those checks passed and did not produce an earlier prompt failure. The inputs and outcomes are in [PROMPTS.md](PROMPTS.md#production-checks).
 
 ## 4. Use of AI coding tools
 

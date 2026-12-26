@@ -9,7 +9,7 @@ Estimate an LLM API bill, compare credible alternatives and see how each pricing
 - [Example report](https://meterline-spend-check.vercel.app/r/example)
 - [Mobile Lighthouse report, 26 December 2026](https://pagespeed.web.dev/analysis/https-meterline-spend-check-vercel-app/qcypm4kmu8827o4pzv6y84?form_factor=mobile)
 
-Production manual calculations, AI-off fallback, public report publishing and lead persistence are verified. Live AI and transactional email are pending keys and a real integration check. The [model tier notes](MODEL_TIERS.md) document where provider catalogs or quality evidence limit comparisons.
+Production manual calculations, AI-off fallback, public reports and lead persistence are verified. Live OpenAI intake passed English, Hinglish and vague-input checks. Resend accepted a report email to the account owner using its onboarding sender. Sending to visitors requires a verified sender domain. See [production checks](PROMPTS.md#production-checks) and [model tier notes](MODEL_TIERS.md).
 
 ![Editable usage and itemized monthly bill](docs/screenshots/calculator.jpg)
 ![Example savings report with assumptions](docs/screenshots/example-report.jpg)
