@@ -13,9 +13,20 @@ export type Lever = keyof typeof leverNames;
 const qualityFloor = { economy: 1, balanced: 2, frontier: 3 } as const;
 export const tierNames = { 1: "Economy", 2: "Balanced", 3: "Frontier" } as const;
 
-export function costs(model: Model, line: Line, requests = line.requests) {
+export function listCharges(model: Model, line: Pick<Line, "input" | "output" | "requests">) {
   const rates = ratesFor(model, line.input);
-  const atList = line.input * rates.input + line.output * rates.output;
+  const inputUnit = line.input * rates.input;
+  const outputUnit = line.output * rates.output;
+  const scale = line.requests / 1_000_000;
+  return {
+    rates, atList: inputUnit + outputUnit,
+    input: inputUnit * scale, output: outputUnit * scale,
+    total: (inputUnit + outputUnit) * scale,
+  };
+}
+
+export function costs(model: Model, line: Line, requests = line.requests) {
+  const { rates, atList } = listCharges(model, line);
   const eligiblePrefix = Math.floor(line.input * line.prefix / 100);
   const prefix = rates.cache && eligiblePrefix >= rates.cache.minimum ? eligiblePrefix : 0;
   const readShare = requests > 1 ? Math.min(cacheHit, (requests - 1) / requests) : 0;

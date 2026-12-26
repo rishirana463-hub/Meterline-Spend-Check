@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { modelById } from "../src/lib/catalog";
-import { analyseLine, calculate, costs } from "../src/lib/engine";
+import { analyseLine, calculate, costs, listCharges } from "../src/lib/engine";
 import { sample, type Line } from "../src/lib/workload";
 
 const near = (value: number, expected: number) => assert.ok(Math.abs(value - expected) < 1e-8, value + " ≠ " + expected);
@@ -9,6 +9,22 @@ const standard: Line = { model:"gpt-6.3-astra", requests:1_000_000, input:2000, 
 
 test("monthly baseline applies different input and output prices", () => {
   near(costs(modelById(standard.model), standard).list, 20_000);
+});
+test("itemized charges reconcile to the report before savings", () => {
+  const rows = sample.map(line => listCharges(modelById(line.model), line));
+  near(rows[0].input, 1856);
+  near(rows[0].output, 720);
+  near(rows.reduce((sum, row) => sum + row.input + row.output, 0), calculate(sample).current);
+});
+test("the live estimate uses the same long-context boundary as the report", () => {
+  const model = modelById(standard.model);
+  assert.ok(model.long);
+  for (const input of [model.long.above, model.long.above + 1]) {
+    const line = { ...standard, input };
+    const charges = listCharges(model, line);
+    assert.equal(charges.rates, input === model.long.above ? model.rates : model.long.rates);
+    near(charges.total, calculate([line]).current);
+  }
 });
 test("frontier quality gates all direct comparison options", () => {
   const result = analyseLine(standard);
