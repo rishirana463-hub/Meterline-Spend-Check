@@ -26,6 +26,8 @@ The later change I can verify is in the intake route tests. They simulate a prov
 
 Codex first checked that the production manual fallback appeared while the key was absent. After I configured the key, Codex tested the same English, Hinglish and vague descriptions against the live model. English and Hinglish returned the same fields, and the vague description left missing values blank. Those checks passed and did not produce an earlier prompt failure. The inputs and outcomes are in [PROMPTS.md](PROMPTS.md#production-checks).
 
+I asked Codex to stress-test five more cases. The live model converted lakh and crore values, marked the daily-to-monthly conversion as inferred, left page counts out of the token fields, kept two workloads separate and picked the current model after a switch. All five passed, so these cases did not lead to a prompt or test change.
+
 ## 4. Use of AI coding tools
 
 I used Codex to help build Meterline, read the assignment and check whether the app ran. It drafted code and copy, checked provider documentation, wrote and ran tests, and verified the browser flow. When I asked it to run an earlier local build, it reported fixing two stale dependency links before the homepage, sample report and preview image loaded. That diagnosis came from Codex. I didn’t independently trace the dependency issue.

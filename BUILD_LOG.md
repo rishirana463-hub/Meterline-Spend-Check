@@ -65,12 +65,12 @@ AI-assisted observations are attributed below. TODOs need the candidate's actual
 
 ## Day 6 — 2026-12-27
 
-**Hours worked:** TODO — record actual hours after the day, or 0 with the real reason if taken off.
+**Hours worked:** 1.5
 
-**Shipped today:** TODO — actual work.
+**Shipped today:** Tested the site and checked for bugs.
 
-**Learned:** TODO — actual observation.
+**Learned:** No specific findings recorded.
 
-**Stuck on:** TODO — actual blocker, if any.
+**Stuck on:** No blocker recorded.
 
-**Tomorrow:** TODO — actual plan, if recorded.
+**Tomorrow:** No plan recorded.

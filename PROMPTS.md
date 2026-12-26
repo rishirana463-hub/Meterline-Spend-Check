@@ -212,3 +212,17 @@ On 2026-12-26, the public intake endpoint received these synthetic descriptions:
 Before the Production key was configured, all three returned HTTP 503 with the message “AI intake is offline. Add the details manually below.” The route stopped before reserving spend or calling the model.
 
 After configuring the key and redeploying on 2026-12-26, all three returned HTTP 200. English and Hinglish returned identical fields matching the expected values above and flagged `task`, `quality` and `batch` as inferred. The vague case returned `task: "chat"` as inferred and left model, volume, token counts, quality, prefix and batch null. All three matched expectations. No live prompt failure was observed in these cases.
+
+### Live edge-case checks
+
+On 2026-12-26, five additional requests to the production intake endpoint returned HTTP 200. Each used one attempt, with no retries.
+
+| Case | Exact input | Observed result |
+|---|---|---|
+| Lakh and crore | Each month we run 2 lakh support chats on GPT-6.3 Astra and 1 crore ticket classifications on GPT-6 Luna. | Two rows with 200,000 Astra chat requests and 10,000,000 Luna extraction requests per month. Both token counts remained null. |
+| Daily volume | Our support chat uses GPT-6.3 Astra for 2,500 requests per day, with 800 input tokens and 120 output tokens per request. | One Astra row with 75,000 monthly requests, 800 input and 120 output tokens. The volume conversion was marked inferred. |
+| Page counts | We summarize 300 documents per month with GPT-6 Luna. Each input is about 12 pages and the summary is about 2 pages. I do not know the token counts. | One Luna summary row with 300 monthly requests. Both token counts remained null. |
+| Two models | We run 20,000 monthly support chats on GPT-6.3 Astra with 800 input and 100 output tokens each, and 90,000 monthly ticket extractions on GPT-6 Luna with 300 input and 30 output tokens each. | Two separate rows, Astra chat at 20,000 requests and 800/100 tokens, Luna extraction at 90,000 requests and 300/30 tokens. |
+| Switched model | We switched our support bot from GPT-6.3 Astra to GPT-6.2 Sol. Today it runs 12,000 chats per month with 900 input tokens and 80 output tokens per call. | One current GPT-6.2 Sol row with 12,000 requests and 900/80 tokens. The old Astra model did not become a workload. |
+
+All five matched expectations. This sample produced no observed regression to fix.
