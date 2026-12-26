@@ -15,6 +15,9 @@ const initialSchema = [
     company text NOT NULL, role text NOT NULL, spend_band text NOT NULL, intent text NOT NULL,
     created_at timestamptz DEFAULT now(), email_sent_at timestamptz, UNIQUE (report_id, email, intent)
   )`,
+  `CREATE TABLE IF NOT EXISTS rolling_intake_budget (
+    bucket text PRIMARY KEY, attempts timestamptz[] NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS usage_buckets (
     bucket text NOT NULL, window_start timestamptz NOT NULL, used integer NOT NULL,
     PRIMARY KEY (bucket, window_start)

@@ -20,6 +20,14 @@ Run `npm test` after `npm ci`. The suite uses the Node test runner through tsx.
 | tests/intake.test.ts | Extra or missing fields and an overlong description fail validation. |
 | tests/intake.test.ts | Unreviewed nulls and contact data cannot enter public workload snapshots. |
 | tests/quota.test.ts | Simultaneous claims share one atomic allowance and deny reservations past the cap. |
+| tests/engine.test.ts | Mistral models without published cache rates accrue no cache savings. |
+| tests/engine.test.ts | Preview offers are barred from automatic comparisons and routing. |
+| tests/engine.test.ts | Astra and Sol separate maximum-input limits are enforced. |
+| tests/routes.test.ts | AI-off and overlong requests return manual-safe errors. |
+| tests/routes.test.ts | Fixture success, invalid response, incomplete response and timeout; concurrent attempts stop at the rolling $4.80 cap and expired reservations are freed. |
+| tests/routes.test.ts | Unique server-generated reports, offline lead persistence, ineligible signup rejection, stubbed Resend delivery and deduplication, private contacts, and lead IP rate limit. |
+
+The route tests use in-memory Postgres (PGlite) and stub outbound requests; they never contact OpenAI or Resend. On 2026-12-26 all 22 tests passed via the esbuild-bundled test files and Node's test runner (this local restricted Windows environment prevented tsx from spawning its child process). The standard npm test command remains configured for GitHub Actions. Production integrations still require separate verification.
 
 ## Redesign checks on 2026-12-26
 

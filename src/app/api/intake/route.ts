@@ -1,7 +1,9 @@
 import { intakeInput, intakeOutput } from "@/lib/workload";
 import { intakeJsonSchema, intakePrompt } from "@/lib/prompt";
 import { errorResponse, readJson, RequestError } from "@/server/http";
-import { consume, ipKey, limit } from "@/server/quota";
+import { ipKey, limit } from "@/server/quota";
+
+import { intakeModel, intakeOutputTokens, reserveIntake } from "@/server/intake-budget";
 
 export const maxDuration = 20;
 
@@ -10,8 +12,8 @@ export async function POST(request: Request) {
     const { description } = await readJson(request, intakeInput, 8192);
     if (!process.env.OPENAI_API_KEY) throw new RequestError(503, "AI intake is offline. Add the details manually below.");
     await limit("intake:" + ipKey(request), 8, 60, "Your intake limit has been reached. The manual form is ready below.");
-    // Charge a conservative $0.02 before each request; reservations are never refunded.
-    if (!await consume("intake:daily-spend", 400, 24 * 60, 2)) {
+    // Reserve before calling; failures and timeouts are never refunded.
+    if (!await reserveIntake()) {
       throw new RequestError(429, "Today’s AI budget has been reached. The manual form is ready below.");
     }
     const response = await fetch("https://api.openai.com/v1/responses", {
@@ -19,12 +21,13 @@ export async function POST(request: Request) {
       headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(12000),
       body: JSON.stringify({
-        model: "gpt-6-luna",
+        model: intakeModel,
+        service_tier: "default",
         instructions: intakePrompt,
         input: description,
         store: false,
         truncation: "disabled",
-        max_output_tokens: 2300,
+        max_output_tokens: intakeOutputTokens,
         reasoning: { effort: "low" },
         text: { format: { type: "json_schema", name: "workload_intake", strict: true, schema: intakeJsonSchema } },
       }),
