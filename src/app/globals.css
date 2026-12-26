@@ -59,7 +59,7 @@ nav a:hover, .header-inner nav a:hover, .footer-inner a:hover, .rate-link:hover 
 .footer-inner { flex-wrap: wrap; color: var(--muted); font-size: .9rem; padding-block: 8px; }
 .footer-inner strong { color: var(--ink); }
 
-.masthead { display: flex; justify-content: space-between; align-items: flex-end; padding-block: clamp(28px,3.1vw,48px) 26px; gap: 12px; }
+.masthead { display: flex; justify-content: space-between; align-items: flex-end; padding-block: clamp(25px,2.8vw,45px) 24px; gap: 12px; }
 h1, .inline-report .report-heading h2 { font-size: clamp(2rem,3.7vw,3rem); font-weight: 635; letter-spacing: -.05em; line-height: 1.1; }
 .masthead p { margin-top: 8px; font-size: 1.05rem; }
 .rate-link { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; color: var(--muted); font-size: .88rem; padding-top: 9px; }
@@ -69,7 +69,7 @@ h1, .inline-report .report-heading h2 { font-size: clamp(2rem,3.7vw,3rem); font-
 .worksheet-layout { display: grid; grid-template-columns: minmax(0, 1.54fr) minmax(350px, 1fr); align-items: start; gap: 24px; }
 .worksheet, .bill { --pad: clamp(20px,2.2vw,30px); min-width: 0; border-radius: 15px; box-shadow: 0 2px 4px #171d1706, 0 5px 14px #171d1704; }
 .worksheet { background: var(--surface); border: 1px solid var(--line); }
-.worksheet-heading { display: flex; align-items: center; gap: 12px; padding: 13px var(--pad) 9px; }
+.worksheet-heading { display: flex; align-items: center; gap: 12px; padding: 11px var(--pad) 7px; }
 .worksheet-heading h2 { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; letter-spacing: -.025em; }
 .sample-tag { font-size: .78rem; font-weight: 600; background: var(--wash); color: var(--link); padding: 2px 8px; border-radius: 5px; }
 .worksheet-heading .clear { margin-left: auto; color: var(--muted); font-weight: 520; }
@@ -83,6 +83,9 @@ h1, .inline-report .report-heading h2 { font-size: clamp(2rem,3.7vw,3rem); font-
 .text-link { color: var(--link); background: transparent; border: 0; display: inline-flex; gap: 6px; align-items: center; padding: 3px 0; min-height: 44px; font-weight: 620; font-size: .92rem; text-align: left; }
 .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+.mobile-total { display: none; }
+.bill-rates a { text-decoration: underline; text-underline-offset: 3px; }
+.bill .rounding { margin-top: 10px; font-size: .82rem; }
 .bill { background: #202321; color: #fff; padding: var(--pad); font-variant-numeric: tabular-nums; }
 @media (min-width: 881px) and (min-height: 630px) {
   .bill { position: sticky; top: 20px; }
@@ -90,20 +93,21 @@ h1, .inline-report .report-heading h2 { font-size: clamp(2rem,3.7vw,3rem); font-
 .bill-heading, .charges > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .bill h2 { color: #e6e8e5; font-size: 1.1rem; font-weight: 540; letter-spacing: -.01em; }
 .bill-heading span { color: #c5c9c6; font: .82rem var(--mono); letter-spacing: .08em; }
-.bill-amount { margin-block: 9px 5px; font-size: clamp(2.5rem,4.3vw,3.75rem); font-weight: 540; letter-spacing: -.05em; line-height: 1.12; overflow-wrap: anywhere; }
+.bill-amount { margin-block: 12px 6px; font-size: clamp(2.5rem,4.3vw,3.75rem); font-weight: 540; letter-spacing: -.05em; line-height: 1.12; overflow-wrap: anywhere; }
+.bill-amount.compact { font-size: clamp(1.48rem,2.6vw,2.25rem); }
 .bill p, .charges small { color: #bdc3be; font-size: .89rem; }
-.meter { height: 32px; display: flex; margin: 24px 0 22px; background: #4a4f4a; mask-image: repeating-linear-gradient(90deg,#000 0 1.14%, transparent 1.14% 1.667%); }
+.meter { height: 32px; display: flex; margin: 26px 0 24px; background: #4a4f4a; mask-image: repeating-linear-gradient(90deg,#000 0 1.14%, transparent 1.14% 1.667%); }
 .meter i:first-child, .charges .input { background: var(--accent); }
 .meter i:last-child, .charges .output { background: var(--output); }
 .charges dt { font-weight: 510; }
 .charges i { display: inline-block; margin-right: 9px; width: 10px; height: 10px; border-radius: 2px; }
 .charges small { display: block; padding-left: 19px; font-weight: 400; margin-top: 2px; }
 .charges dd { font-family: var(--mono); text-align: right; overflow-wrap: anywhere; }
-.charges > div + div { margin-top: 15px; }
+.charges > div + div { margin-top: 18px; }
 .charges .unit-cost { padding-top: 17px; margin-top: 21px; border-top: 1px dashed #60665f; }
 .bill-rates { margin-top: 10px; font-size: .9rem; }
 .bill-rates summary::marker { color: var(--accent); }
-.bill .primary { margin-top: 24px; width: 100%; background: var(--accent); color: #1c1e1c; font-size: 1rem; min-height: 50px; gap: 12px; }
+.bill .primary { margin-top: 28px; width: 100%; background: var(--accent); color: #1c1e1c; font-size: 1rem; min-height: 50px; gap: 12px; }
 .bill .primary:hover { background: #ff9367; }
 .bill :focus-visible { outline-color: white; }
 
@@ -151,7 +155,7 @@ textarea { display: block; min-height: 90px; resize: vertical; }
 .field-help { display: block; color: var(--muted); font-size: .8rem; font-weight: 450; margin-top: 5px; }
 .inferred { display: inline-block; margin-left: 5px; color: var(--caution); background: var(--caution-bg); border-radius: 3px; padding-inline: 4px; font-size: .72rem; }
 .form-actions, .save-title { display: flex; justify-content: space-between; align-items: center; gap: 10px 20px; }
-.form-actions { margin-inline: var(--pad); padding-block: 15px 18px; border-top: 1px solid var(--line); }
+.form-actions { margin-inline: var(--pad); padding-block: 13px 15px; border-top: 1px solid var(--line); }
 .form-actions .text-link { font-size: .88rem; font-weight: 540; color: var(--muted); }
 .faq summary { justify-content: space-between; min-height: 52px; }
 .faq summary::after { content: "+"; font: 1.3rem var(--mono); }
@@ -257,6 +261,13 @@ thead th { background: #eeefeb; color: #404742; font-weight: 610; }
 .empty-state p { margin-top: 14px; }
 .empty-actions { display: flex; gap: 10px 20px; flex-wrap: wrap; margin-top: 18px; }
 
+@media (min-width: 881px) and (max-height: 760px) {
+  .masthead { padding-block: 23px 19px; }
+  .masthead h1 { font-size: 2.5rem; }
+  .worksheet-heading { padding-block: 8px; }
+  .form-actions { padding-block: 12px; }
+  .bill .primary { margin-top: 24px; }
+}
 @media (max-width: 1060px) {
   .container { width: calc(100% - 40px); }
   .worksheet-layout { gap: 16px; }
@@ -264,8 +275,11 @@ thead th { background: #eeefeb; color: #404742; font-weight: 610; }
 }
 @media (max-width: 880px) {
   .worksheet-layout { grid-template-columns: minmax(0,1fr); }
+  .mobile-total { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 12px 16px; background: var(--ink); color: white; border-radius: 12px; font-size: .91rem; }
+  .mobile-total strong { font-size: 1.23rem; font-weight: 550; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .mobile-total .meter { grid-column: 1 / -1; margin: 0; height: 10px; }
   .calculator-section, .masthead { max-width: 670px; }
-  .masthead { display: block; padding-block: 26px 14px; }
+  .masthead { display: block; padding-block: 22px 8px; }
   .rate-link { padding-top: 0; }
   .method-grid { grid-template-columns: 1fr; gap: 12px; }
   .header-inner { min-height: 59px; }
@@ -288,7 +302,7 @@ thead th { background: #eeefeb; color: #404742; font-weight: 610; }
   .field-grid { gap: 12px; }
   .volume-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .volume-fields > div:first-child { grid-column: 1 / -1; }
-  .volume-fields label { min-height: auto; }
+  .volume-fields label { min-height: auto; align-items: start; }
   .field-grid label { font-size: .835rem; }
   .field-grid > * { display: flex; flex-direction: column; justify-content: end; }
   .savings-fields > * { justify-content: start; }
@@ -309,6 +323,19 @@ thead th { background: #eeefeb; color: #404742; font-weight: 610; }
   .line-change small { font-size: .8rem; }
   .save-email { grid-template-columns: 1fr; justify-items: start; }
   .save-email label { width: 100%; }
+  .catalog-nav { display: grid; grid-template-columns: repeat(3,1fr); gap: 0 8px; }
   .catalog-table :is(th,td) { padding-inline: 7px; }
   .catalog-table :is(th,td):not(:first-child) { width: 20%; }
+}
+
+@media (max-width: 370px) {
+  .field-grid, .volume-fields { grid-template-columns: 1fr; }
+  .header-inner nav { gap: 8px; }
+  .header-inner nav a { font-size: .78rem; }
+  .worksheet-heading h2 svg { display: none; }
+  .worksheet summary { flex-wrap: wrap; }
+  .savings-settings summary span { margin-left: 0; }
+  .charges dd { font-size: .85rem; }
+  .charges small { padding-left: 0; }
+  .mobile-total strong { font-size: 1rem; }
 }

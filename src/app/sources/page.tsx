@@ -21,7 +21,7 @@ export default function Sources() {
       <h2 id={`catalog-${provider}`}>{provider}</h2>
       <table className="catalog-table" aria-label={`${provider} standard text rates`}>
         <thead><tr><th scope="col">Model</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead>
-        <tbody>{models.filter(model => model.provider === provider).map(model => <tr key={model.id}>
+        <tbody>{models.filter(model => model.provider === provider).map(model => <tr id={model.id} key={model.id}>
           <th scope="row">
             <span className="catalog-model">{model.name}</span>
             {model.long && <small className="long-rates">Above {model.long.above.toLocaleString("en-US")} input tokens · ${model.long.rates.input} in / ${model.long.rates.output} out</small>}
