@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ChevronDown, Plus, RotateCcw, SlidersHorizontal, TextQuote, Trash2 } from "lucide-react";
 import { modelById, models, providers, priceDate } from "@/lib/catalog";
 import { calculate, type Report } from "@/lib/engine";
-import { descriptionLimit, intakeOutput, maxLines, qualities, sample, sampleDescription, tasks, workloadLine, type Field } from "@/lib/workload";
+import { descriptionLimit, intakeOutput, maxLines, qualities, sample, sampleDescription, tasks, usesSample, workloadLine, type Field } from "@/lib/workload";
 import { Bill } from "./bill";
 import { ReportBody } from "./report";
 import { ReportActions } from "./report-actions";
@@ -40,8 +40,7 @@ export function Calculator() {
   const [drafts, setDrafts] = useState<Draft[]>([example]);
   const parsed = drafts.map(parseDraft);
   const validLines = parsed.flatMap(result => result.success ? [result.data] : []);
-  const isExample = drafts.length <= sample.length && validLines.length === drafts.length &&
-    validLines.every((line, i) => (Object.keys(line) as Field[]).every(field => line[field] === sample[i][field]));
+  const isExample = validLines.length === drafts.length && usesSample(validLines);
   const [description, setDescription] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [generating, setGenerating] = useState(false);

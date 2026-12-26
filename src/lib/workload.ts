@@ -64,3 +64,8 @@ export const sample: Line[] = [
 ];
 
 export const sampleDescription = "Our support chatbot runs on GPT-6.3 Astra, 40k chats per month, around 5,800 input tokens and 450 output tokens. A shared system prompt accounts for 70% of the input and chats are live. Good enough is fine. A nightly job on the same model tags 200k tickets per month with 1,000 input and 60 output tokens each. All tags can wait until tomorrow and we want the cheapest model that works.";
+
+export function usesSample(lines: Line[]) {
+  return lines.length > 0 && lines.length <= sample.length &&
+    lines.every((line, i) => fields.every(field => line[field] === sample[i][field]));
+}

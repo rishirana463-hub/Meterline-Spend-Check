@@ -2,11 +2,12 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Info } from "lucide-react";
 import { cacheHit, commitment, easyShare, leverNames, type Lever, type Report } from "@/lib/engine";
 import { headlineMoney, money, number } from "@/lib/format";
-import { qualities, tasks } from "@/lib/workload";
+import { qualities, tasks, usesSample } from "@/lib/workload";
 
 const percentage = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
 
 export function ReportBody({ report, date, example = false, standalone = false }: { report: Report; date: string; example?: boolean; standalone?: boolean }) {
+  const simulated = example || usesSample(report.details.map(item => item.line));
   const ratio = report.current > 0 ? report.monthly / report.current : 0;
   const reduction = ratio > 0.999 && ratio < 1 ? ">99.9%" : ratio > 0 && ratio < 0.001 ? "<0.1%" : percentage.format(ratio);
   const totals = Object.entries(report.levers) as [Lever, number][];
@@ -16,8 +17,8 @@ export function ReportBody({ report, date, example = false, standalone = false }
   const WorkloadHeading = standalone ? "h3" : "h4";
   return <>
     <div className="report-heading">
-      <Heading>{example ? "Example savings report" : "Your savings report"}</Heading>
-      <p>{example && "Simulated support chatbot and ticket tagging · "}{report.details.length} {report.details.length === 1 ? "workload" : "workloads"} · Catalog snapshot <time dateTime={date}>{date}</time></p>
+      <Heading>{simulated ? "Example savings report" : "Savings report"}</Heading>
+      <p>{simulated && (report.details.length === 1 ? "Simulated support chatbot · " : "Simulated support chatbot and ticket tagging · ")}{report.details.length} {report.details.length === 1 ? "workload" : "workloads"} · Catalog snapshot <time dateTime={date}>{date}</time></p>
     </div>
     <div className="report-overview">
       <div className="bill-ledger">
@@ -25,7 +26,7 @@ export function ReportBody({ report, date, example = false, standalone = false }
         <dl>
           <div><dt>Current at list rates</dt><dd>{money(report.current)}</dd></div>
           <div><dt>Modeled before commitment</dt><dd>{money(beforeCommitment)}</dd></div>
-          <div className="bill-assumption"><dt>Assumed capacity discount</dt><dd>{report.levers.commitment > 0 ? "−" : ""}{money(report.levers.commitment)}</dd></div>
+          <div className="bill-assumption"><dt>Assumed capacity discount ({percentage.format(commitment)})</dt><dd>{report.levers.commitment > 0 ? "−" : ""}{money(report.levers.commitment)}</dd></div>
           <div className="bill-total"><dt>Modeled with commitment</dt><dd>{money(report.optimized)}</dd></div>
         </dl>
       </div>
@@ -37,11 +38,13 @@ export function ReportBody({ report, date, example = false, standalone = false }
       </div>
     </div>
     <p className={ratio >= 0.9 ? "report-note caution" : "report-note"}><Info size={18} aria-hidden /> <span>
-      {ratio >= 0.9 && <><strong>Large modeled reduction.</strong> {report.levers.model > report.monthly / 2 && <>Model switches alone account for {money(report.levers.model)}/mo of the savings. </>}Check that lower-cost plans meet your quality requirements on real traffic. </>}
-      The baseline assumes standard list rates. The capacity discount is hypothetical. Compare with your invoice and confirm provider and contract terms before budgeting.
+      {ratio >= 0.9 && <><strong>Unusually large reduction.</strong> {report.levers.model > report.monthly / 2 && <>Model switches alone account for {money(report.levers.model)}/mo of the savings. </>}Check that lower-cost plans meet your quality requirements on real traffic. </>}
+      {report.monthly > 0 && beforeCommitment >= report.current - Number.EPSILON * report.current * 4 &&
+        <strong>All savings depend on securing the capacity discount. </strong>}
+      The capacity discount is hypothetical. Check your invoice and contract terms before budgeting.
     </span></p>
     <section className="breakdown">
-      <div className="breakdown-title"><SectionHeading>Monthly savings by lever</SectionHeading><span className="data-label">USD / month</span></div>
+      <div className="breakdown-title"><SectionHeading>Where the savings come from</SectionHeading><span className="data-label">USD / month</span></div>
       <ul className="chart" aria-label="Monthly contribution by savings lever">
         {totals.map(([key, amount]) => <li key={key}><span>{key === "commitment" ? "Capacity assumption" : leverNames[key]}</span><span className="chart-track" aria-hidden><i className={key === "commitment" ? "assumed" : undefined} style={{ width: Math.min(100, (report.monthly > 0 ? amount / report.monthly : 0) * 100) + "%" }} /></span><strong>{money(amount)}</strong></li>)}
       </ul>
@@ -54,8 +57,8 @@ export function ReportBody({ report, date, example = false, standalone = false }
     <section className="line-reports"><SectionHeading>Workload breakdown</SectionHeading>
       {report.details.map((item, i) => <article className="line-report" key={i}>
         <div className="line-title">
-          <div><p className="data-label">Workload {i + 1}</p><WorkloadHeading>{tasks[item.line.task]}</WorkloadHeading><p>{number(item.line.requests)} requests/mo · {number(item.line.input)} input / {number(item.line.output)} output tokens · Minimum quality: {qualities[item.line.quality]}</p></div>
-          <strong>{money(item.baseline - item.optimized)}/mo saved</strong>
+          <div><p className="data-label">Workload {i + 1}</p><WorkloadHeading>{tasks[item.line.task]}</WorkloadHeading><p>{number(item.line.requests)} requests/mo · {number(item.line.input)} input / {number(item.line.output)} output tokens · {qualities[item.line.quality]} quality floor · {item.line.prefix}% repeated prefix · {item.line.batch}% batchable</p></div>
+          <strong>{money(item.baseline - item.optimized)}/mo modeled savings</strong>
         </div>
         <div className="line-change">
           <div><span>Current model</span><strong>{item.current}</strong><small>{item.currentProvider} · {money(item.baseline)}/mo</small></div>

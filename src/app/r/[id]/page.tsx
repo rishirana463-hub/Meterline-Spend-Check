@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ReportBody } from "@/components/report";
 import { ReportActions } from "@/components/report-actions";
+import { usesSample } from "@/lib/workload";
 import { money } from "@/lib/format";
 import { getReport } from "@/server/reports";
 import { publicOrigin } from "@/server/http";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const snapshot = await getReport(id);
   if (!snapshot) return { title: "Report unavailable" };
-  const title = (id === "example" ? "Example: " : "") + money(snapshot.report.monthly) + "/mo in modeled LLM savings";
+  const title = (id === "example" || usesSample(snapshot.report.details.map(row => row.line)) ? "Example · " : "") + money(snapshot.report.monthly) + "/mo in modeled LLM savings";
   const description = "A list-price baseline, modeled monthly bill, and the workload assumptions behind the estimate.";
   const url = publicOrigin() + "/r/" + id;
   const images = [{ url: url + "/og", width: 1200, height: 630, alt: title }];
