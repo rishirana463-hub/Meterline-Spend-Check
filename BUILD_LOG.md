@@ -6,7 +6,7 @@ AI-assisted observations are attributed below. TODOs need the candidate's actual
 
 **Hours worked:** TODO — candidate's actual hours.
 
-**Shipped today:** Local multi-workload estimator, provider catalog, deterministic savings engine, intake validation and fallback, shareable report snapshots, lead storage, preview images, tests and operating notes.
+**Shipped today:** The prototype commit (`be02267`) records the local estimator, provider catalog, deterministic savings engine, intake validation and fallback, shareable reports, leads, preview images and tests. The later commits that day record the UI redesign, preview copy and desktop polish.
 
 **Learned:** Current direct DeepSeek pricing lists two checkpoints. Together serves a distinct third checkpoint. Groq discounts batch traffic without stacking cached input discounts.
 
@@ -55,7 +55,7 @@ AI-assisted observations are attributed below. TODOs need the candidate's actual
 
 **Hours worked:** TODO — candidate's actual hours.
 
-**Shipped today:** Redesigned the calculator and results, audited all eight PDF pages, rechecked official rate cards, removed unsupported caching discounts and preview recommendations, gated AI-generated draft calculation on review, added a rolling spend cap and local route tests.
+**Shipped today:** AI-assisted work added the itemized bill, tightened provider eligibility and AI draft review, enforced the rolling spend cap and deployed the calculator. Repository history records these changes and the Supabase TLS fix. A second review reproduced two plan-selection defects. Commit `14b7c11` fixed both and added regression coverage. Production checks confirmed the new behavior.
 
 **Learned:** The third DeepSeek offer is a distinct hosted checkpoint, not a third direct provider model. A reservation based on an assumed 50,000 tokens could not prove a hard cap, so the revised reservation uses the full published context limit and a rolling database row.
 
