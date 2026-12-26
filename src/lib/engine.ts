@@ -45,7 +45,7 @@ export function analyseLine(line: Line) {
   const current = modelById(line.model);
   const baseline = costs(current, line);
   const compatible = models.filter((model) => supportsTokens(model, line.input, line.output));
-  const candidates = compatible.filter((model) => model.tiers[line.task] >= qualityFloor[line.quality]);
+  const candidates = compatible.filter((model) => !model.preview && model.tiers[line.task] >= qualityFloor[line.quality]);
   const options = candidates.map((model) => ({ model, cost: costs(model, line) }))
     .sort((a, b) => a.cost.list - b.cost.list || b.model.tiers[line.task] - a.model.tiers[line.task]);
   const cheaper = options.filter((option) => option.cost.list < baseline.list);
@@ -58,7 +58,7 @@ export function analyseLine(line: Line) {
   const easyRequests = Math.floor(line.requests * easyShare);
   const retained = costs(current, line, line.requests - easyRequests);
   const easyOptions = eligibleToRoute && easyRequests > 0 ? compatible.filter((model) =>
-    model.id !== current.id && model.size === "small" && model.tiers[line.task] >= 1
+    !model.preview && model.id !== current.id && model.size === "small" && model.tiers[line.task] >= 1
       && costs(model, line, easyRequests).list < costs(current, line, easyRequests).list
   ) : [];
   const routing = easyOptions.map((model) => {
@@ -80,10 +80,7 @@ export function analyseLine(line: Line) {
     commitment: committed,
   };
 
-  const displayedOptions = [...options];
-  if (switched && !displayedOptions.slice(0, 3).some(({ model }) => model.id === direct.model.id)) {
-    displayedOptions.splice(2, 0, direct);
-  }
+  // Keep the three cheapest eligible list-price alternatives visible; the modeled plan above may differ after discounts.
 
   return {
     line, current: current.name, currentProvider: current.provider, baseline: baseline.list,
@@ -92,10 +89,12 @@ export function analyseLine(line: Line) {
       ? "Keep the current model for difficult requests and test " + routing.model.name + " on the easy lane."
       : switched
         ? direct.model.name + " meets the estimated " + tierNames[qualityFloor[line.quality]].toLowerCase() + " tier for this task and lowers the modeled bill."
+        : current.preview
+          ? "Your current model is a preview. No cheaper production option meets the modeled constraints; confirm production availability before relying on this plan."
         : current.tiers[line.task] < qualityFloor[line.quality]
           ? "The current model is below your selected tier. A quality upgrade may raise cost, so this projection keeps your current model."
           : "Keeping the current model gives the lowest modeled bill among the eligible plans compared.",
-    options: displayedOptions.slice(0, 3).map(({ model, cost }) => ({
+    options: options.slice(0, 3).map(({ model, cost }) => ({
       id: model.id, name: model.name, provider: model.provider, tier: tierNames[model.tiers[line.task]],
       standard: cost.list, optimized: cost.final, inputRate: ratesFor(model, line.input).input,
       outputRate: ratesFor(model, line.input).output, tradeoff: model.tradeoff,

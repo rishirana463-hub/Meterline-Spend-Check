@@ -7,8 +7,8 @@ import { cacheHit, commitment, easyShare } from "@/lib/engine";
 const faq = [
   ["How is the monthly bill calculated?", "Multiply requests by average tokens per request, then multiply by the model’s rate per million tokens and divide by one million. Do this for input and output separately and add the charges. For long prompts, we use the applicable long-context rates in the catalog."],
   ["What should I pull from my usage logs?", "Use a typical month of requests and average input and output tokens per request. Include billed reasoning tokens in outputs. Split workloads that use different models or have different quality and latency needs."],
-  ["What happens to my inputs?", "Manual entries are saved in this browser. Optional AI intake sends your description to the model provider for extraction. Creating a public link or saving by email stores a report anyone with the link can open. Contact details stay separate."],
-  ["Why might this differ from my bill?", "The baseline uses standard text list rates. Your invoice can reflect existing cache hits, negotiated prices, long-context charges, other modalities or tool fees. Compare against your invoice before budgeting."],
+  ["Is my data stored?", "Manual entries are saved in this browser. Optional AI intake sends your description to the model provider for extraction. Creating a public link or saving by email stores a report anyone with the link can open. Contact details stay separate."],
+  ["How accurate is this?", "The baseline uses standard text list rates. Your invoice can reflect existing cache hits, negotiated prices, long-context charges, other modalities or tool fees. Compare against your invoice before budgeting."],
   ["How do the discounts interact?", `We compare model switches with routing, then apply caching and batching according to the selected models’ pricing rules. The scenario assumes up to ${cacheHit * 100}% eligible cache hits, up to ${easyShare * 100}% of traffic on an easier routing lane, and a hypothetical ${commitment * 100}% capacity discount on the remaining bill.`],
 ];
 

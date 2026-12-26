@@ -9,7 +9,7 @@ import { Bill } from "./bill";
 import { ReportBody } from "./report";
 import { ReportActions } from "./report-actions";
 
-type Draft = { id: string; values: Record<Field, string>; inferred: Field[]; expandSavings?: boolean };
+type Draft = { id: string; values: Record<Field, string>; inferred: Field[]; expandSavings?: boolean; reviewPending?: boolean };
 const storageKey = "meterline.workload.v1";
 const blank = { model: "", requests: "", input: "", output: "", task: "", quality: "balanced", prefix: "0", batch: "0" };
 const first: Draft = { id: "first", values: blank, inferred: [] };
@@ -40,6 +40,7 @@ export function Calculator() {
   const [drafts, setDrafts] = useState<Draft[]>([example]);
   const parsed = drafts.map(parseDraft);
   const validLines = parsed.flatMap(result => result.success ? [result.data] : []);
+  const needsReview = drafts.some(row => row.reviewPending);
   const isExample = validLines.length === drafts.length && usesSample(validLines);
   const [description, setDescription] = useState("");
   const [hydrated, setHydrated] = useState(false);
@@ -114,7 +115,7 @@ export function Calculator() {
       if (requestId !== seq.current) return;
       if (!response.ok) { setMessage(data.error); return; }
       const result = intakeOutput.parse(data);
-      const lines = result.lines.map(({ inferred, ...line }) => fromLine(line, inferred));
+      const lines = result.lines.map(({ inferred, ...line }) => ({ ...fromLine(line, inferred), reviewPending: true }));
       setDrafts(lines);
       setMessage("Draft created. Review inferred values and complete any empty fields before calculating.");
       setFormError("");
@@ -136,12 +137,13 @@ export function Calculator() {
       }
     }
     setFormError("");
+    setDrafts(rows => rows.map(row => ({ ...row, reviewPending: false })));
     setReport(calculate(validLines));
   }
 
   return <>
     <form onSubmit={submit} className="worksheet-layout">
-      <Bill lines={validLines.length === drafts.length ? validLines : []}>
+      <Bill needsReview={needsReview} lines={!needsReview && validLines.length === drafts.length ? validLines : []}>
         <div className="worksheet">
           <div className="worksheet-heading">
             <h2><SlidersHorizontal size={19} aria-hidden />Workload{drafts.length > 1 && "s"}</h2>
@@ -186,13 +188,13 @@ export function Calculator() {
                     <option value="">Select provider</option>{providers.map((name) => <option key={name}>{name}</option>)}
                   </select></label>
                   <label>{inputLabel("model", "Current model")}<select id={row.id + "-model"} required value={row.values.model} onChange={(event) => edit(row.id, "model", event.target.value)}>
-                    <option value="">Select model</option>{models.filter((model) => !provider || model.provider === provider).map((model) => <option key={model.id} value={model.id}>{model.name}</option>)}
+                    <option value="">Select model</option>{models.filter((model) => !provider || model.provider === provider).map((model) => <option key={model.id} value={model.id}>{model.name}{model.preview ? " (preview)" : ""}</option>)}
                   </select></label>
                   <label>{inputLabel("task", "Task type")}<select id={row.id + "-task"} required value={row.values.task} onChange={(event) => edit(row.id, "task", event.target.value)}>
                     <option value="">Select task</option>{Object.entries(tasks).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
                   </select></label>
                 <label>{inputLabel("quality", "Minimum quality")}<select id={row.id + "-quality"} required value={row.values.quality} onChange={(event) => edit(row.id, "quality", event.target.value)}>
-                    <option value="">Select quality</option>{Object.entries(qualities).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
+                    <option value="">Select quality</option>{Object.entries(qualities).map(([key]) => <option value={key} key={key}>{key === "frontier" ? "Must stay frontier" : key === "balanced" ? "Good enough" : "Cheapest that works"}</option>)}
                   </select></label>
                 </div>
               <div className="usage-fields">

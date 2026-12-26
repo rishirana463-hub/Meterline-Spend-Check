@@ -1,13 +1,13 @@
 # Landing copy
 
 **Headline**  
-Know what your LLMs should cost.
+LLM cost calculator
 
 **Subheadline**  
-Turn token usage into a clear cost estimate. Compare cheaper models and see what caching, batching, and routing could save.
+Estimate your monthly API bill and compare ways to lower it.
 
 **Primary CTA**  
-Calculate my savings
+Calculate savings
 
 ## Social proof
 

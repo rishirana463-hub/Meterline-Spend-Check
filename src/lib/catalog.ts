@@ -1,6 +1,6 @@
 import type { Line } from "./workload";
 
-export const priceDate = "2026-12-22";
+export const priceDate = "2026-12-26";
 export const providers = ["OpenAI", "Anthropic", "Google", "Mistral", "DeepSeek", "Groq"] as const;
 type Tier = 1 | 2 | 3;
 type Cache = { minimum: number; read: number; write: number };
@@ -13,6 +13,8 @@ export type Model = {
   rates: Rates;
   long?: { above: number; rates: Rates };
   context: number;
+  maxInput?: number;
+  preview?: boolean;
   maxOutput: number;
   batch?: "stack" | "separate";
   tiers: Record<Line["task"], Tier>;
@@ -46,11 +48,11 @@ function define(offer: Offer): Model {
 export const models: Model[] = [
   define({ id:"gpt-6.3-astra", name:"GPT-6.3 Astra", provider:"OpenAI", size:"flagship",
     rates:rates(8,40,.40,1024,10), long:{above:272000,rates:rates(16,60,.80,1024,20)},
-    context:1050000, maxOutput:128000, batch:"stack", tiers:tiers(3,3,3,3,3,3),
+    context:1050000, maxInput:922000, maxOutput:128000, batch:"stack", tiers:tiers(3,3,3,3,3,3),
     evidence:"https://developers.openai.com/api/docs/models/gpt-6.3-astra", tradeoff:"Strong for difficult coding and reasoning. High output cost." }),
   define({ id:"gpt-6.2-sol", name:"GPT-6.2 Sol", provider:"OpenAI", size:"mid",
     rates:rates(2,10,.10,1024,2.5), long:{above:272000,rates:rates(4,15,.20,1024,5)},
-    context:1050000, maxOutput:128000, batch:"stack", tiers:tiers(2,2,2,3,2,2),
+    context:1050000, maxInput:922000, maxOutput:128000, batch:"stack", tiers:tiers(2,2,2,3,2,2),
     evidence:"https://developers.openai.com/api/docs/models/gpt-6.2-sol", tradeoff:"General-purpose model with strong coding. Test long-horizon agents." }),
   define({ id:"gpt-6-luna", name:"GPT-6 Luna", provider:"OpenAI", size:"small",
     rates:rates(.10,.50,.01,1024,.125), long:{above:272000,rates:rates(.20,.75,.02,1024,.25)},
@@ -82,31 +84,31 @@ export const models: Model[] = [
     rates:rates(.7,2.1,.07,1024), context:262144, maxOutput:65536, batch:"separate", tiers:tiers(2,2,2,2,2,2),
     evidence:"https://mistral.ai/news/mistral-large-4/", tradeoff:"Mistral’s flagship generalist. Benchmark regulated or ambiguous tasks." }),
   define({ id:"mistral-small-4", name:"Mistral Small 4", provider:"Mistral", size:"mid",
-    rates:rates(.15,.6,.015,1024), context:262144, maxOutput:32768, batch:"separate", tiers:tiers(2,2,2,2,2,1),
+    rates:rates(.15,.6), context:262144, maxOutput:32768, batch:"separate", tiers:tiers(2,2,2,2,2,1),
     evidence:"https://mistral.ai/news/mistral-small-4/", tradeoff:"Economical generalist. More validation needed for multi-step agents." }),
-  define({ id:"mistral-5-flash", name:"Mistral 5 Flash", provider:"Mistral", size:"mid",
+  define({ id:"mistral-5-flash", preview:true, name:"Mistral 5 Flash", provider:"Mistral", size:"mid",
     rates:rates(.21,.60,.025), context:1000000, maxOutput:256000, batch:"separate", tiers:tiers(2,2,2,2,2,2),
     evidence:"https://mistral.ai/news/mistral-5/", tradeoff:"Long-context coding and agents in public preview. Confirm production availability." }),
-  define({ id:"mistral-5-nano", name:"Mistral 5 Nano", provider:"Mistral", size:"small",
+  define({ id:"mistral-5-nano", preview:true, name:"Mistral 5 Nano", provider:"Mistral", size:"small",
     rates:rates(.105,.30,.0125), context:1000000, maxOutput:256000, batch:"separate", tiers:tiers(1,2,1,1,1,1),
     evidence:"https://mistral.ai/news/mistral-5/", tradeoff:"Fast, compact model in public preview. Validate complex and ambiguous work." }),
   define({ id:"ministral-3b-2512", name:"Ministral 3 3B", provider:"Mistral", size:"small",
-    rates:rates(.1,.1,.01,1024), context:262144, maxOutput:16384, batch:"separate", tiers:tiers(1,1,1,1,1,1),
+    rates:rates(.1,.1), context:262144, maxOutput:16384, batch:"separate", tiers:tiers(1,1,1,1,1,1),
     evidence:"https://docs.mistral.ai/models/ministral-3-3b-25-12", tradeoff:"Compact edge model for constrained tasks. Test difficult cases and multilingual data." }),
   define({ id:"deepseek-v4-pro", name:"DeepSeek V4 Pro", provider:"DeepSeek", size:"flagship",
-    rates:rates(1.32,3.96,.044,64), context:1000000, maxOutput:384000, tiers:tiers(2,2,2,3,2,3),
+    rates:rates(1.32,3.96,.044,1024), context:1000000, maxOutput:384000, tiers:tiers(2,2,2,3,2,3),
     evidence:"https://api-docs.deepseek.com/news/news260424/", tradeoff:"Strong coding and agentic tasks. The estimate uses peak rates." }),
   define({ id:"deepseek-flash", name:"DeepSeek V4.1 Flash", provider:"DeepSeek", size:"small",
-    rates:rates(.3,1.2,.006,64), context:1000000, maxOutput:384000, tiers:tiers(2,2,2,2,2,2),
+    rates:rates(.3,1.2,.006,1024), context:1000000, maxOutput:384000, tiers:tiers(2,2,2,2,2,2),
     evidence:"https://api-docs.deepseek.com/quick_start/pricing/", tradeoff:"Economical long context. The estimate uses peak rates." }),
   define({ id:"deepseek-ai/DeepSeek-V4.1-Flash-1017", name:"DeepSeek Flash 1017 (Together)", provider:"DeepSeek", size:"mid",
     rates:rates(.3,1.2,.006,1024), context:1000000, maxOutput:131072, tiers:tiers(2,2,2,2,2,2),
     pricing:"https://docs.together.ai/docs/serverless/models",
     evidence:"https://docs.together.ai/docs/serverless/models", tradeoff:"Distinct October checkpoint, served by Together. Confirm data residency and latency." }),
-  define({ id:"qwen/qwen3.8-27b", name:"Qwen 3.8 27B", provider:"Groq", size:"flagship",
+  define({ id:"qwen/qwen3.8-27b", name:"Qwen 3.8 27B", provider:"Groq", size:"mid", preview:true,
     rates:rates(.80,4), context:131072, maxOutput:16384, tiers:tiers(2,2,2,2,2,2),
     evidence:"https://console.groq.com/docs/model/qwen/qwen3.8-27b", tradeoff:"Open-weight coder in Groq preview. Confirm production availability." }),
-  define({ id:"openai/gpt-oss-120b", name:"GPT-OSS 120B", provider:"Groq", size:"mid",
+  define({ id:"openai/gpt-oss-120b", name:"GPT-OSS 120B", provider:"Groq", size:"flagship",
     rates:rates(.33,.71,.165,1024), context:131072, maxOutput:65536, batch:"separate", tiers:tiers(2,2,2,2,2,2),
     evidence:"https://console.groq.com/docs/model/openai/gpt-oss-120b", tradeoff:"Open-weight reasoning with fast inference. Test specialised tasks." }),
   define({ id:"openai/gpt-oss-20b", name:"GPT-OSS 20B", provider:"Groq", size:"small",
@@ -121,7 +123,7 @@ export function modelById(id: string): Model {
   return model;
 }
 export function supportsTokens(model: Model, input: number, output: number) {
-  return input + output <= model.context && output <= model.maxOutput;
+  return input + output <= model.context && output <= model.maxOutput && input <= (model.maxInput ?? model.context);
 }
 export function ratesFor(model: Model, input: number) {
   return model.long && input > model.long.above ? model.long.rates : model.rates;

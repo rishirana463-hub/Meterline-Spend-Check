@@ -6,7 +6,7 @@ import { listCharges } from "@/lib/engine";
 import { money, number } from "@/lib/format";
 import type { Line } from "@/lib/workload";
 
-export function Bill({ lines, children }: { lines: Line[]; children: ReactNode }) {
+export function Bill({ lines, children, needsReview = false }: { lines: Line[]; children: ReactNode; needsReview?: boolean }) {
   const items = lines.map(line => {
     const model = modelById(line.model);
     const charges = listCharges(model, line);
@@ -34,7 +34,7 @@ export function Bill({ lines, children }: { lines: Line[]; children: ReactNode }
       <div className={money(total).length > 10 ? "bill-amount compact" : "bill-amount"} role="status" aria-atomic="true">
         <span className="sr-only">Monthly list price </span>{requests ? money(total) : "—"}
       </div>
-      <p>{requests ? number(requests) + (requests === 1 ? " request at list price" : " requests at list price") : "Complete all workloads to see your total."}</p>
+      <p>{requests ? number(requests) + (requests === 1 ? " request at list price" : " requests at list price") : needsReview ? "Review AI-filled fields before calculating any costs." : "Complete all workloads to see your total."}</p>
       {meter}
       <dl className="charges">
         {(["input", "output"] as const).map(side => {
@@ -55,7 +55,7 @@ export function Bill({ lines, children }: { lines: Line[]; children: ReactNode }
         <details className="bill-rates"><summary>Applied rates per 1M tokens</summary>
           {items.map(({model, rates}, i) => <p key={i}>{i + 1}. <Link href={"/sources#" + model.id}>{model.name}</Link> {rates !== model.rates && "(long context)"} · ${rates.input} in / ${rates.output} out</p>)}
         </details>}
-      <button className="button primary" type="submit">Calculate savings <ArrowRight size={19} aria-hidden /></button>
+      <button className="button primary" type="submit">{needsReview ? "Review and calculate" : "Calculate savings"} <ArrowRight size={19} aria-hidden /></button>
     </aside>
   </>;
 }

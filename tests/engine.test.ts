@@ -78,3 +78,23 @@ test("routing can win when only the easy lane can use an economy model", () => {
   assert.equal(result.levers.model, 0);
   assert.ok(result.levers.routing > 0);
 });
+
+test("Mistral models with no official cache price earn no cache savings", () => {
+  for (const id of ["mistral-small-4", "ministral-3b-2512"]) {
+    const line = { ...standard, model:id, prefix:100 };
+    const result = costs(modelById(id), line);
+    near(result.cached, result.list);
+  }
+});
+test("preview offers cannot enter automatic comparison or easy-lane plans", () => {
+  const result = analyseLine({ ...standard, quality:"economy", task:"summary", input:1000 });
+  assert.ok(result.options.every(option => !modelById(option.id).preview));
+  assert.ok(!result.recommended.includes("Mistral 5"));
+  assert.ok(!result.recommended.includes("Qwen 3.8"));
+});
+test("Astra and Sol enforce their separate maximum input size", () => {
+  for (const id of ["gpt-6.3-astra", "gpt-6.2-sol"]) {
+    const result = analyseLine({ ...standard, quality:"economy", input:922_001, output:1, model:"gpt-6-luna" });
+    assert.ok(!result.options.some(option => option.id === id));
+  }
+});
