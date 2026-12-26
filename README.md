@@ -1,11 +1,15 @@
 # Meterline Spend Check
 
-Estimate an LLM API bill, compare credible alternatives and see how each pricing lever changes the total. Spend Check is for engineers and technical founders who need a starting point for reducing inference spend. It is a local take-home prototype for fictional Meterline.
+Estimate an LLM API bill, compare credible alternatives and see how each pricing lever changes the total. Spend Check is for engineers and technical founders who need a starting point for reducing inference spend. This take-home prototype is for fictional Meterline.
 
 ## Demo and screenshots
 
-- [Earlier prototype recording, before the redesign](docs/spend-check-demo.webm)
-- Deployed URL pending. This build is currently local.
+- [Earlier prototype demo recording, before the redesign](docs/spend-check-demo.webm)
+- [Live production calculator](https://meterline-spend-check.vercel.app/)
+- [Example report](https://meterline-spend-check.vercel.app/r/example)
+- [Mobile Lighthouse report, 26 December 2026](https://pagespeed.web.dev/analysis/https-meterline-spend-check-vercel-app/qcypm4kmu8827o4pzv6y84?form_factor=mobile)
+
+Production manual calculations, AI-off fallback, public report publishing and lead persistence are verified. Live AI and transactional email are pending keys and a real integration check.
 
 ![Editable usage and itemized monthly bill](docs/screenshots/calculator.jpg)
 ![Example savings report with assumptions](docs/screenshots/example-report.jpg)
@@ -37,6 +41,7 @@ Copy `.env.example` to `.env.local` only to enable integrations or override defa
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | Pooled Postgres URL for hosted or multi-instance deployment. When unset on a local machine, the app uses PGlite. |
+| `DATABASE_CA_PEM` | Official provider root CA in PEM format, e.g. [Supabase CA certificate](https://supabase.com/docs/guides/integrations/build-a-supabase-oauth-integration/database-token-access-for-trusted-partners#step-4-connect). Keeps certificate and hostname checks enabled. |
 | `PUBLIC_ORIGIN` | Full origin for social previews and email links. Locally use `http://localhost:3000`. |
 | `RATE_LIMIT_SECRET` | Stable secret for per-IP and recipient bucket identifiers. Required with hosted Postgres. |
 | `OPENAI_API_KEY` | Dedicated OpenAI project key for optional intake. Manual estimation works without this key. |
@@ -48,7 +53,7 @@ Copy `.env.example` to `.env.local` only to enable integrations or override defa
 ### Deploy on Vercel
 
 1. Import the repository as a Next.js project. Configure Node.js 22 or later.
-2. Run [db/schema.sql](db/schema.sql) in the target Postgres database under the app’s schema owner. Provision a pooled connection and set `DATABASE_URL`.
+2. Run [db/schema.sql](db/schema.sql) in the target Postgres database under the app’s schema owner. Use a dedicated database login (optional [least-privilege role](db/hosted-role.sql)) with a pooled TLS connection and set `DATABASE_URL`.
 3. Set the production origin and service variables above. Deploy.
 4. Open the production example report in a signed-out browser. Create a public link, verify its PNG, email a report to an address you control, test intake on a real key and run mobile Lighthouse on production.
 

@@ -23,11 +23,12 @@ Run `npm test` after `npm ci`. The suite uses the Node test runner through tsx.
 | tests/engine.test.ts | Mistral models without published cache rates accrue no cache savings. |
 | tests/engine.test.ts | Preview offers are barred from automatic comparisons and routing. |
 | tests/engine.test.ts | Astra and Sol separate maximum-input limits are enforced. |
+| tests/engine.test.ts | Persisted JSONB objects retain the intended lever display order. |
 | tests/routes.test.ts | AI-off and overlong requests return manual-safe errors. |
-| tests/routes.test.ts | Fixture success, invalid response, incomplete response and timeout; concurrent attempts stop at the rolling $4.80 cap and expired reservations are freed. |
+| tests/routes.test.ts | Fixture success, invalid response, incomplete response and timeout; concurrent attempts stop at the rolling $4.80 cap expired reservations are freed, and IP-specific intake throttling is enforced independently. |
 | tests/routes.test.ts | Unique server-generated reports, offline lead persistence, ineligible signup rejection, stubbed Resend delivery and deduplication, private contacts, and lead IP rate limit. |
 
-The route tests use in-memory Postgres (PGlite) and stub outbound requests; they never contact OpenAI or Resend. On 2026-12-26 all 22 tests passed via the esbuild-bundled test files and Node's test runner (this local restricted Windows environment prevented tsx from spawning its child process). The standard npm test command remains configured for GitHub Actions. Production integrations still require separate verification.
+The route tests use in-memory Postgres (PGlite) and stub outbound requests; they never contact OpenAI or Resend. On 2026-12-26 all 23 tests passed via the esbuild-bundled test files and Node's test runner (this local restricted Windows environment prevented tsx from spawning its child process). The standard npm test command remains configured for GitHub Actions. Production integrations still require separate verification.
 
 ## Redesign checks on 2026-12-26
 
@@ -38,3 +39,9 @@ The local production build was reviewed on desktop and in 390px and 320px frames
 On 2026-12-22, local production-build checks in Chrome passed at 1440 and 390 pixels. Coverage included first visit, example loading, restored state after reload, disabled AI fallback, calculation, lead persistence, separate-context report access, Open Graph PNG, Twitter/X tags and horizontal overflow. The API refused an ineligible alert signup and a lead for a nonexistent report.
 
 Local Lighthouse mobile scores were 96 performance, 100 accessibility and 100 best practices on the landing page. The example report scored 99, 100 and 100 respectively. A deployed URL, hosted Postgres, live OpenAI intake and live Resend delivery are pending verification.
+
+## Production inspection on 2026-12-26
+
+Vercel production is reachable at https://meterline-spend-check.vercel.app/. The public home calculated the two-workload synthetic example at $4,656.00 baseline, $44.96 modeled bill, and $4,611.04/month modeled savings, flagged as unusually large. A disabled intake displayed the manual fallback. The public example page contained the correct Open Graph and Twitter/X tags, and its 1200x630 image displayed the same savings and caution. A live create-link attempt initially failed with SELF_SIGNED_CERT_IN_CHAIN; verified Supabase's official private root certificate and configured TLS hostname/certificate validation with that root. After redeployment, published [a synthetic QA report](https://meterline-spend-check.vercel.app/r/d06b1833-373d-40e8-ae0d-b03c9f9037ce) and opened it in another tab. Its actual per-report PNG and metadata matched. The offline lead form saved one QA contact, confirmed with a restricted Supabase query; the public page did not render its address. Email delivery was unavailable as expected without Resend. The low-savings scenario displayed the honest under-$50 note and price-drop signup.
+
+[Google PageSpeed Insights mobile Lighthouse](https://pagespeed.web.dev/analysis/https-meterline-spend-check-vercel-app/qcypm4kmu8827o4pzv6y84?form_factor=mobile) reported 100 performance, 100 accessibility and 100 best practices at 12:48 PM IST on December 26 using Lighthouse 13.9.0, Moto G Power emulation and slow 4G. These are observed lab scores for the production landing page, not field metrics or guarantees of every state.

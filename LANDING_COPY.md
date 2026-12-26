@@ -11,7 +11,7 @@ Calculate savings
 
 ## Social proof
 
-Illustrative example. The dashboard shows a synthetic support-chat and ticket-tagging workload. The numbers come from the same engine used for visitor reports. This is a product example, with no customer endorsement implied.
+Mocked social proof — illustrative example. The dashboard shows a synthetic support-chat and ticket-tagging workload. The numbers come from the same engine used for visitor reports. This is a product example, with no customer endorsement implied.
 
 ## FAQ
 

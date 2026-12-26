@@ -23,6 +23,6 @@ AI-assisted session record. Candidate work and time can be added from the candid
 
 **Learned:** The third DeepSeek offer is a distinct hosted checkpoint, not a third direct provider model. A reservation based on an assumed 50,000 tokens could not prove a hard cap, so the revised reservation uses the full published context limit and a rolling database row.
 
-**Stuck on:** No real candidate interviews, hosted database, verified sender, OpenAI key, remote repository, CI run or deployed URL evidenced locally. The Git history has only two distinct verified dates.
+**Stuck on:** No real candidate interviews, verified sender, OpenAI key, uploaded Git history or CI run evidenced. Candidate created an empty public GitHub repository; local Git networking was blocked. Created a separate hosted Postgres project and deployed to Vercel with candidate approval; live manual calculation and AI-off fallback worked. Initial hosted share write failed because Supabase's private certificate root was not trusted. Retrieved the official root and preserved full TLS verification; report publishing and persisted synthetic lead were then verified. Mobile Lighthouse on the deployed URL returned 100/100/100. The Git history has only two distinct verified dates.
 
 **Tomorrow:** Candidate to complete genuine interviews, add actual work records and personal ratings, configure hosted services, and verify the public submission. Do not retroactively invent any missing dates or hours.
