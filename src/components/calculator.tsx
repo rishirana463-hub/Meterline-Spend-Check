@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ChevronDown, Plus, RotateCcw, SlidersHorizontal, TextQuote, Trash2 } from "lucide-react";
 import { modelById, models, providers, priceDate } from "@/lib/catalog";
 import { calculate, type Report } from "@/lib/engine";
-import { descriptionLimit, intakeOutput, maxLines, qualities, sample, sampleDescription, tasks, workloadLine, type Field, type Line } from "@/lib/workload";
+import { descriptionLimit, intakeOutput, maxLines, qualities, sample, sampleDescription, tasks, workloadLine, type Field } from "@/lib/workload";
+import { Bill } from "./bill";
 import { ReportBody } from "./report";
 import { ReportActions } from "./report-actions";
 
-type Draft = { id: string; values: Record<Field, string>; inferred: Field[] };
+type Draft = { id: string; values: Record<Field, string>; inferred: Field[]; expandSavings?: boolean };
 const storageKey = "meterline.workload.v1";
 const blank = { model: "", requests: "", input: "", output: "", task: "", quality: "balanced", prefix: "0", batch: "0" };
 const first: Draft = { id: "first", values: blank, inferred: [] };
@@ -22,13 +23,25 @@ const labels: Record<Numeric, [string, number, number, string]> = {
   batch: ["Can wait up to 24h (%)", 0, 100, "0"],
 };
 
-function fromLine(line: Record<Field, string | number | null>, inferred: Field[] = []): Draft {
+function fromLine(line: Record<Field, string | number | null>, inferred: Field[] = [], id: string = crypto.randomUUID()): Draft {
   const values = Object.fromEntries(Object.keys(blank).map((key) => [key, String(line[key as Field] ?? "")])) as Draft["values"];
-  return { id: crypto.randomUUID(), values, inferred };
+  const expandSavings = !values.batch || !values.prefix || inferred.some(key => key === "batch" || key === "prefix");
+  return { id, values, inferred, expandSavings };
 }
 
-export function Calculator({ children }: { children: ReactNode }) {
-  const [drafts, setDrafts] = useState<Draft[]>([first]);
+function parseDraft(row: Draft) {
+  const numbers = Object.fromEntries(numeric.map(key => [key, row.values[key] === "" ? NaN : Number(row.values[key])]));
+  return workloadLine.safeParse({ ...row.values, ...numbers });
+}
+
+const example = fromLine(sample[0], [], "example");
+
+export function Calculator() {
+  const [drafts, setDrafts] = useState<Draft[]>([example]);
+  const parsed = drafts.map(parseDraft);
+  const validLines = parsed.flatMap(result => result.success ? [result.data] : []);
+  const isExample = drafts.length <= sample.length && validLines.length === drafts.length &&
+    validLines.every((line, i) => (Object.keys(line) as Field[]).every(field => line[field] === sample[i][field]));
   const [description, setDescription] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -74,11 +87,20 @@ export function Calculator({ children }: { children: ReactNode }) {
     setReport(undefined);
   }
 
+  function clear() {
+    seq.current++;
+    setDrafts([first]);
+    setDescription("");
+    setMessage("");
+    setFormError("");
+    setReport(undefined);
+  }
+
   function useSample() {
     seq.current++;
     setDescription(sampleDescription);
     setDrafts(sample.map((line) => fromLine(line)));
-    setMessage("Example loaded. Review the two workloads below.");
+    setMessage("");
     setFormError("");
     setReport(undefined);
   }
@@ -105,31 +127,29 @@ export function Calculator({ children }: { children: ReactNode }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const lines: Line[] = [];
-    for (const [index, row] of drafts.entries()) {
-      const values = { ...row.values, ...Object.fromEntries(numeric.map((key) => [key, row.values[key] === "" ? NaN : Number(row.values[key])])) };
-      const result = workloadLine.safeParse(values);
+    for (const [index, result] of parsed.entries()) {
+      const row = drafts[index];
       if (!result.success) {
         setFormError("Workload " + (index + 1) + " · " + result.error.issues[0].message);
         const issue = result.error.issues[0].path[0];
         document.getElementById(row.id + "-" + String(issue))?.focus();
         return;
       }
-      lines.push(result.data);
     }
     setFormError("");
-    setReport(calculate(lines));
+    setReport(calculate(validLines));
   }
 
   return <>
-    <div className="worksheet-layout">
+    <form onSubmit={submit} className="worksheet-layout">
       <div className="worksheet">
         <div className="worksheet-heading">
-          <div><h2>Workload inputs</h2><p>Enter a typical month of usage for each workflow.</p></div>
-          <button type="button" className="button outline" onClick={useSample}>Load example</button>
+          <h2><SlidersHorizontal size={19} aria-hidden />Workload{drafts.length > 1 && "s"}</h2>
+          {isExample && <span className="sample-tag">Example</span>}
+          <button type="button" className="text-link clear" onClick={clear}><RotateCcw size={15} aria-hidden /> Clear</button>
         </div>
         <details className="intake">
-          <summary>Fill from a description <span className="muted">Optional AI</span></summary>
+          <summary><TextQuote size={18} aria-hidden />Fill from a description <span>Optional AI</span><ChevronDown size={16} aria-hidden /></summary>
           <div className="intake-body">
             <label htmlFor="description">Describe your workload</label>
             <p id="intake-help">Your description is sent to the model provider. Leave out secrets and customer data, and review any inferred fields.</p>
@@ -140,7 +160,7 @@ export function Calculator({ children }: { children: ReactNode }) {
           </div>
         </details>
         <p className="feedback intake-feedback" role="status">{message}</p>
-        <form onSubmit={submit} className="workload-form">
+
           {drafts.map((row, index) => {
             const provider = row.values.model ? modelById(row.values.model).provider : "";
             const inputLabel = (field: Field, label: string) => <>{label}{row.inferred.includes(field) && <small className="inferred">Inferred</small>}</>;
@@ -149,18 +169,18 @@ export function Calculator({ children }: { children: ReactNode }) {
               const id = row.id + "-" + field;
               return <div key={field}>
                 <label htmlFor={id}>{inputLabel(field, label)}</label>
-                <input id={id} type="number" inputMode="numeric" required min={min} max={max} step={1}
+                <input id={id} type="number" onInvalid={event => { const panel = event.currentTarget.closest("details"); if (panel) panel.open = true; }} inputMode="numeric" required min={min} max={max} step={1}
                   aria-describedby={hint ? id + "-help" : undefined}
-                  value={row.values[field]} placeholder={placeholder} onChange={(event) => edit(row.id, field, event.target.value)} />
+                  value={row.values[field]} placeholder={"e.g. " + placeholder} onChange={(event) => edit(row.id, field, event.target.value)} />
                 {hint && <span className="field-help" id={id + "-help"}>{hint}</span>}
               </div>;
             };
             return <fieldset className="workload" key={row.id}>
               <legend className="sr-only">Workload {index + 1}</legend>
-              <div className="workload-title"><h3>Workload {index + 1}</h3>{drafts.length > 1 && <button className="icon-button" type="button" aria-label={"Remove workload " + (index + 1)} onClick={() => {
+              {drafts.length > 1 && <div className="workload-title"><h3>Workload {index + 1}</h3><button className="icon-button" type="button" aria-label={"Remove workload " + (index + 1)} onClick={() => {
                 if (!window.confirm("Remove workload " + (index + 1) + "?")) return;
                 seq.current++; setReport(undefined); setDrafts((list) => list.filter((item) => item.id !== row.id));
-              }}><Trash2 size={17} aria-hidden /></button>}</div>
+              }}><Trash2 size={17} aria-hidden /></button></div>}
               <div className="field-grid">
                 <label>Provider<select value={provider} onChange={(event) => edit(row.id, "model", models.find((model) => model.provider === event.target.value)?.id ?? "")}>
                   <option value="">Select provider</option>{providers.map((name) => <option key={name}>{name}</option>)}
@@ -179,21 +199,23 @@ export function Calculator({ children }: { children: ReactNode }) {
               <div className="field-grid volume-fields">
                 {numericField("requests")}{numericField("input")}{numericField("output")}
               </div>
-              <div className="field-grid savings-fields">
+              <details className="savings-settings" open={row.expandSavings}>
+                <summary>Caching &amp; batching <span>{row.values.prefix || "—"}% prefix · {row.values.batch || "—"}% batch</span><ChevronDown size={16} aria-hidden /></summary>
+                <div className="field-grid savings-fields">
                 {numericField("prefix", "Share of input tokens in a reusable prefix.")}
                 {numericField("batch", "Share of requests that can run in a batch.")}
-              </div>
-              </div>
+                </div>
+              </details>
+            </div>
             </fieldset>;
           })}
           <div className="form-actions"><button className="button outline" type="button" disabled={drafts.length >= maxLines} onClick={() => {
             seq.current++; setReport(undefined); setDrafts((list) => [...list, { ...first, id: crypto.randomUUID() }]);
-          }}><Plus size={17} aria-hidden /> Add workload</button><button className="button dark" type="submit">Calculate savings <ArrowRight size={17} aria-hidden /></button></div>
+          }}><Plus size={17} aria-hidden /> Add workload</button><button type="button" className="text-link" onClick={useSample}>Load full example</button></div>
           {formError && <p className="error worksheet-error" role="alert">{formError}</p>}
-        </form>
       </div>
-      {children}
-    </div>
+      <Bill lines={validLines.length === drafts.length ? validLines : []} />
+    </form>
     {report && <section ref={resultRef} tabIndex={-1} aria-label="Savings report" className="inline-report">
       <ReportBody report={report} date={priceDate} />
       <ReportActions report={report} />
