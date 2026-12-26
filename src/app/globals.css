@@ -181,7 +181,7 @@ textarea { display: block; min-height: 90px; resize: vertical; }
 .bill-ledger dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-block: 6px; }
 .bill-ledger dl div:last-child { border-bottom: 0; padding-bottom: 0; }
 .bill-ledger dd, .savings-total strong, .chart strong, .line-title > strong, .catalog-table td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.bill-ledger dd { color: var(--ink); text-align: right; overflow-wrap: anywhere; }
+.bill-ledger dd { flex: 0 0 auto; max-width: 58%; color: var(--ink); text-align: right; overflow-wrap: anywhere; }
 .bill-assumption { color: var(--muted); }
 .bill-total { font-weight: 690; }
 .savings-total { display: flex; flex-direction: column; justify-content: center; color: white; background: var(--ink); }
@@ -329,6 +329,8 @@ thead th { background: #eeefeb; color: #404742; font-weight: 610; }
 }
 
 @media (max-width: 370px) {
+  .catalog-table :is(th,td):not(:first-child) { width: 24%; padding-inline: 4px; font-size: .84rem; }
+  .catalog-table thead th { overflow-wrap: normal; }
   .field-grid, .volume-fields { grid-template-columns: 1fr; }
   .header-inner nav { gap: 8px; }
   .header-inner nav a { font-size: .78rem; }
